@@ -1,0 +1,78 @@
+import { matchOnsets } from '../core/scoring/match';
+import { median, sd } from '../core/util/stats';
+
+export interface TapRun {
+  latencyMs: number;
+  jitterMs: number;
+  matched: number;
+  total: number;
+}
+
+/**
+ * One tap-test run: onsets vs. scheduled click times (seconds, same clock).
+ * The median offset is the system latency (plus a constant human share).
+ * Latency is positive, so each click takes the first onset from just before it
+ * up to 60% of the click interval after it.
+ */
+export function analyzeTapRun(clicks: readonly number[], onsets: readonly number[]): TapRun {
+  const interval = clicks.length > 1 ? clicks[1]! - clicks[0]! : 1;
+  const maxLate = Math.min(0.45, interval * 0.6);
+  const sorted = [...onsets].sort((a, b) => a - b);
+  const devs: number[] = [];
+  let j = 0;
+  for (const t of clicks) {
+    while (j < sorted.length && sorted[j]! < t - 0.05) j++;
+    if (j < sorted.length && sorted[j]! < t + maxLate) devs.push((sorted[j++]! - t) * 1000);
+  }
+  const lat = median(devs);
+  const kept = devs.filter((d) => Math.abs(d - lat) < 80);
+  return {
+    latencyMs: Number.isFinite(lat) ? lat : 0,
+    jitterMs: kept.length > 1 ? sd(kept) : 0,
+    matched: devs.length,
+    total: clicks.length,
+  };
+}
+
+export interface Calibration {
+  latencyMs: number;
+  /** Max minus min of the run medians: how repeatable the device is. */
+  spreadMs: number;
+  jitterMs: number;
+  matchRate: number;
+}
+
+export function combineRuns(runs: readonly TapRun[]): Calibration {
+  const lats = runs.map((r) => r.latencyMs);
+  const total = runs.reduce((a, r) => a + r.total, 0);
+  return {
+    latencyMs: median(lats),
+    spreadMs: Math.max(...lats) - Math.min(...lats),
+    jitterMs: median(runs.map((r) => r.jitterMs)),
+    matchRate: total ? runs.reduce((a, r) => a + r.matched, 0) / total : 0,
+  };
+}
+
+export interface Reliability {
+  expected: number;
+  detected: number;
+  missed: number;
+  extra: number;
+  rate: number;
+}
+
+/** Onset reliability: expected notes vs. latency-corrected onsets. */
+export function reliability(
+  expected: readonly number[],
+  correctedOnsets: readonly number[],
+  window: number,
+): Reliability {
+  const m = matchOnsets(expected, correctedOnsets, window);
+  return {
+    expected: expected.length,
+    detected: m.pairs.length,
+    missed: m.missed.length,
+    extra: m.extra.length,
+    rate: expected.length ? m.pairs.length / expected.length : 0,
+  };
+}

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.local
+.DS_Store
+# copied from @coderline/alphatab at build time
+public/font/
+public/soundfont/

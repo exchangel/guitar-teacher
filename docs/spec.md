@@ -48,7 +48,8 @@ computer. With a microphone, use headphones.
   system choice. A run with under 3 ms jitter is flagged: the input heard the click.
 - **Output:** wired speakers, headphones or the interface. Bluetooth adds a long delay
   that changes on reconnect; recalibrate after any output change.
-- **Keyboard calibration** for Tap mode.
+- **Keyboard calibration** for Tap mode, with a selectable tap key. Key taps are
+  matched within ±45% of the click interval, since people tap early more than late.
 
 **Onset detection:** spectral flux with an adaptive threshold, a refractory period
 (40 ms default) and a hop of 128 samples, refined in the time domain. Timestamps
@@ -102,9 +103,20 @@ and click placement drills: every beat, 2 and 4, offbeats, beat 1 only.
 **Counting:** English (1 e + a), German (1 e und e), Takadimi, Kodály, or custom
 syllables. Odd meters can show group syllables (ta-ka ta-ki-ta).
 
-**Picking:** 8ths down on the beat, up on "+"; 16ths down on 1 and +, up on e and a;
-straight triplets alternate; swing and shuffle go down on the beat and up on the
-last triplet partial, so the hand keeps the same motion every beat.
+**Picking:** the hand moves in 16ths only if some note falls on an "e" or "a";
+then 16ths go down on 1 and +, up on e and a. Otherwise it moves in 8ths: down on the
+beat, up on "+". Straight triplets alternate; swing and shuffle go down on the beat
+and up on the last triplet partial, so the hand keeps the same motion every beat.
+
+**Notation:** a one-line percussion staff, spaced in proportion to time so the timing
+marks below line up with the notes. Rests show where each beat starts (no dotted
+rests inside a beat); whole beats tied together merge into half, dotted-half and
+whole notes; a silent bar is a whole rest. Beams group the notes of one beat and
+break at rests, with 16th beams and stubs; triplet brackets mark triplet beats.
+Counting and pick symbols (⊓ down, V up) sit under each note.
+
+**Practice:** pick one bar to loop on its own, and play the exercise 1, 2 or 4 times
+without stopping.
 
 ## Theory
 
@@ -147,21 +159,28 @@ resolves to the tonic. Optional pause to sing the note first.
 
 | Block     | 30 min | 60 min | Picks                                       |
 | --------- | ------ | ------ | ------------------------------------------- |
-| Warm-up   | 3      | 5      | Picking with the click                      |
+| Warm-up   | 3      | 5      | Chromatic finger order, changes daily       |
 | Rhythm    | 10     | 20     | Suggested unit and review units due         |
 | Ear       | 5      | 10     | Current stage                               |
 | Theory    | 5      | 10     | Current theory unit                         |
 | Song      | 7      | 15     | Section practiced longest ago, then slowest |
 | Improvise | 0      | 0      | Optional: over a drone                      |
 
-Block timers with auto-advance, skip and do-later. The first skipped block leads
-tomorrow's plan.
+Block timers chime when time is up and wait: next block, or five more minutes.
+Skip and do-later; the first skipped block leads tomorrow's plan.
+
+**Warm-up:** one finger per fret, up across the strings and back down with the order
+reversed, with the click and pick directions in tab. One of eight finger orders a day.
+
+**Improvise:** a drone in the chosen key, the scale on the fretboard, and recording.
 
 ## Progress
 
 Charts per rhythm unit (fastest clean tempo, offset trend, spread), a cells × tempo
 heatmap, ear accuracy per degree, minutes per week, song section speeds. Every chart
 has a table view. Weekly recording with a reminder, played back old next to new.
+Song loops are recorded as takes: a loop marked clean and a full run are kept (the
+first and the latest four per section), others are dropped.
 Weekly summary export as JSON: weakest cells, stalled sections, tendencies.
 
 ## Settings
@@ -176,7 +195,7 @@ can be exported and imported.
   clean rule, ladders, mastery, theory against tonal, SRS, planner, summaries.
 - Synthetic audio: plucks and clicks at known times with noise go through the
   onset detector; detection rate and timing error (< 3 ms) are asserted.
-- Notation: every generated exercise and the demo song parse into full bars.
+- Notation: rests, ties, beams and triplets drawn from cells; the demo song parses.
 
 ## Roadmap
 

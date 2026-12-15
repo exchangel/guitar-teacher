@@ -8,14 +8,21 @@ recording. Nothing leaves the browser.
 ## What it does
 
 - **Today**: a 30 or 60 minute plan built from where you are (warm-up, rhythm,
-  ear, theory, song). Block timers advance on their own; skip a block or do it later,
-  and anything skipped comes first tomorrow.
+  ear, theory, song). When a block's time is up it chimes and waits; go on, or take
+  five more minutes. Skip a block or do it later; anything skipped comes first tomorrow.
+- **Warm-up**: one finger per fret across all six strings with the click, shown as tab
+  with pick directions. The finger order changes each day.
 - **Rhythm**: exercises built from rhythm cells (`x-x-`, `-x-x`, triplets, ties) in
   ten units from quarter notes to odd meters. Listen, tap along with the keyboard, or play
-  a muted string. Every note lands on a timing lane showing how early or late it was.
-  A clean attempt raises the tempo; repeated misses lower it.
+  a muted string. Exercises are written in standard rhythm notation with counting and
+  pick directions; under the staff each played note shows how early or late it was.
+  Practise one bar on its own, or repeat the exercise. A clean attempt raises the
+  tempo; repeated misses lower it.
 - **Songs**: import Guitar Pro, MusicXML or alphaTex files. Loop sections at a
   reduced speed and mark each pass clean or not; enough clean passes raise the speed.
+  Each loop is recorded; clean loops and full runs are kept, the rest discarded.
+- **Improvise**: a drone in any key with the scale on the fretboard, and a record
+  button to listen back.
 - **Ear**: scale degrees in a key, heard after a cadence. Explore over a drone first,
   then quiz. Answer by clicking or by playing the note. Wrong answers replay both
   notes; each answer resolves to the tonic.
@@ -63,7 +70,8 @@ On other systems these cost a little build speed and nothing else.
 2. Open **Audio setup**, pick the input and run the latency test (pick one muted
    string on each click). Then run the note detection test (one ringing note per click)
    to see that no note is missed or counted twice.
-3. For Tap mode, run the keyboard calibration too.
+3. For Tap mode, run the keyboard calibration too. The tap key is Space by
+   default and can be changed there.
 
 ## Data
 
@@ -74,16 +82,25 @@ restores it.
 No song transcriptions are included. Import your own files; the repository has only
 one short original study (`content/songs/demo.alphatex`).
 
+A personal list of songs to learn can go in `content/songs/wishlist.json` (git-ignored).
+The Songs screen shows it with search links and a button to attach each file:
+
+```json
+[{ "title": "Song", "artist": "Artist", "stage": "first", "focus": "What it teaches" }]
+```
+
+`stage` is `first`, `goal` or `later`.
+
 ## Layout
 
 ```
 content/curriculum/   rhythm, theory and ear curricula as JSON
-content/songs/        the demo study
+content/songs/        the demo study, and the optional local wishlist
 src/core/             music logic: rhythm, scoring, theory, ear, curriculum, session.
                       Pure TypeScript, no DOM, unit-tested
 src/audio/            Web Audio: scheduler, synth sounds, input, onset detector
                       (pure module plus a thin AudioWorklet), pitch, calibration, recorder
-src/notation/         exercise to alphaTex, and the alphaTab wrapper (loaded on demand)
+src/notation/         the alphaTab song player (loaded on demand)
 src/data/             Dexie database, models, backup
 src/settings/         one zod schema; the settings screen is generated from it
 src/ui/               Svelte screens, components and screen state

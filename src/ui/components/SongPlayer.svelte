@@ -3,6 +3,8 @@
   import { logPractice } from '../../data/repo';
   import { SongSession } from '../lib/songSession.svelte';
   import { TUNINGS } from '../../core/theory/fretboard';
+  import { shapeKey } from '../../core/theory/keyFinder';
+  import { prettyNote } from '../lib/format';
   import SongSections from './SongSections.svelte';
   import SongSettings from './SongSettings.svelte';
   import SongTakes from './SongTakes.svelte';
@@ -21,6 +23,13 @@
   });
 
   const best = $derived(s.song?.milestones.reduce((m, x) => Math.max(m, x.speed), 0) ?? 0);
+  const keyText = $derived.by(() => {
+    const k = s.info?.key;
+    if (!k || k.confidence < 0.5) return '';
+    const capo = s.song?.capo ?? 0;
+    const shapes = capo ? `, played as ${prettyNote(shapeKey(k, capo))} ${k.mode} shapes` : '';
+    return `probably ${prettyNote(k.tonic)} ${k.mode}${shapes}`;
+  });
 
   function setSpeed(v: number) {
     s.speed = v;
@@ -50,6 +59,7 @@
           s.info?.artist,
           TUNINGS.find((t) => t.id === s.song?.tuning)?.label ?? s.song.tuning,
           s.song.capo ? `Capo ${s.song.capo}` : '',
+          keyText,
         ]
           .filter(Boolean)
           .join(', ')}
@@ -75,6 +85,7 @@
       step="5"
       value={s.speed}
       oninput={(e) => setSpeed(Number(e.currentTarget.value))}
+      onchange={() => void s.rememberSpeed()}
     />
     <span class="num">{s.speed}%</span>
   </label>
@@ -111,12 +122,19 @@
       <button class="btn" onclick={() => void s.markFullRun()}>
         Played it through at {s.speed}%
       </button>
+      {#if s.lastRun}
+        <span class="ok small">Saved a full run at {s.lastRun.speed}%.</span>
+        <button class="btn link" onclick={() => void s.undoFullRun()}>Undo</button>
+      {/if}
     {/if}
   </div>
 
   <SongTakes song={s.song} version={s.takes} />
 {/if}
 
+<p class="quiet small hint">
+  Drag across the score from one note to another to loop those bars. A click moves the playhead.
+</p>
 <div class="score-scroll" bind:this={scrollEl}>
   <div class="score" bind:this={scoreEl}></div>
 </div>
@@ -140,8 +158,11 @@
   .full {
     margin-top: 1rem;
   }
-  .score-scroll {
+  .hint {
     margin-top: 1.25rem;
+  }
+  .score-scroll {
+    margin-top: 0.5rem;
     max-height: 70vh;
     overflow: auto;
     border: 1px solid var(--rule);
@@ -151,5 +172,24 @@
   .score {
     min-height: 12rem;
     color: #1e2633;
+  }
+  /* alphaTab's playback cursor and selection; the score sits on white in both themes. */
+  .score :global(.at-cursor-bar) {
+    background: rgb(47 100 200 / 0.08);
+  }
+  .score :global(.at-cursor-beat) {
+    background: #2f64c8;
+    width: 3px;
+  }
+  /* Opacity on the layer, so overlapping pieces of the selection don't darken. */
+  .score :global(.at-selection) {
+    opacity: 0.16;
+  }
+  .score :global(.at-selection div) {
+    background: #2f64c8;
+  }
+  .score :global(.at-highlight *) {
+    fill: #2f64c8;
+    stroke: #2f64c8;
   }
 </style>

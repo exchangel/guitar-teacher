@@ -8,6 +8,13 @@
   let name = $state('');
   let from = $state(1);
   let to = $state(4);
+  // Bars dragged on the score fill the form.
+  $effect(() => {
+    const sel = s.selected;
+    if (!sel) return;
+    from = sel.start;
+    to = sel.end;
+  });
   const valid = $derived(
     name.trim() !== '' && from >= 1 && to >= 1 && (bars === 0 || Math.max(from, to) <= bars),
   );
@@ -15,7 +22,9 @@
   async function add(e: SubmitEvent) {
     e.preventDefault();
     if (!valid) return;
-    await s.addSection(name.trim(), from, to);
+    const picked = !!s.selected;
+    const id = await s.addSection(name.trim(), from, to);
+    if (picked && id) s.loopSection(id);
     name = '';
     from = to + 1;
     to = from + 3;
@@ -72,6 +81,13 @@
     <p class="quiet">
       Split the song into parts of a few bars. Each part gets its own speed that rises as you play
       it cleanly.
+    </p>
+  {/if}
+
+  {#if s.selected}
+    <p class="row small">
+      Looping bars {s.selected.start}–{s.selected.end}. Name them to keep them as a section.
+      <button class="btn link" onclick={() => s.clearSelection()}>Clear</button>
     </p>
   {/if}
 

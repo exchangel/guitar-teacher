@@ -58,9 +58,13 @@ export async function addEarAnswer(a: Omit<EarAnswer, 'id' | 'at' | 'day'>): Pro
   await db.earAnswers.add({ ...a, at: now.toISOString(), day: dayOf(now) });
 }
 
-export async function addSongRun(r: Omit<SongRun, 'id' | 'at' | 'day'>): Promise<void> {
+export async function addSongRun(r: Omit<SongRun, 'id' | 'at' | 'day'>): Promise<number> {
   const now = new Date();
-  await db.songRuns.add({ ...r, at: now.toISOString(), day: dayOf(now) });
+  return (await db.songRuns.add({ ...r, at: now.toISOString(), day: dayOf(now) }))!;
+}
+
+export async function deleteSongRun(id: number): Promise<void> {
+  await db.songRuns.delete(id);
 }
 
 export async function deviceProfile(label: string): Promise<DeviceProfile | undefined> {

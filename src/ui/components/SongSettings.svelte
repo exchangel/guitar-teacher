@@ -1,10 +1,11 @@
 <script lang="ts">
   import { TUNINGS } from '../../core/theory/fretboard';
+  import { prettyNote } from '../lib/format';
   import { clamp } from '../../core/util/stats';
   import type { Song } from '../../data/models';
   import { go } from '../lib/router.svelte';
   import type { SongSession } from '../lib/songSession.svelte';
-  import { theoryView } from '../lib/theoryState.svelte';
+  import { selectKey, theoryView } from '../lib/theoryState.svelte';
 
   let { session: s, song }: { session: SongSession; song: Song } = $props();
 
@@ -13,16 +14,22 @@
   const num = (e: Event, lo: number, hi: number) =>
     clamp(Number((e.currentTarget as HTMLInputElement).value) || lo, lo, hi);
 
-  /** Opens the theory fretboard in this song's tuning and capo. */
+  const key = $derived(s.info?.key && s.info.key.confidence >= 0.5 ? s.info.key : null);
+
+  /** Opens the theory fretboard in this song's tuning, capo and estimated key. */
   function showOnNeck() {
     theoryView.tuningId = known ? song.tuning : 'standard';
     theoryView.capo = song.capo;
+    if (key) {
+      selectKey(key.index, key.mode);
+      theoryView.scaleId = key.mode;
+    }
     go('theory/explore');
   }
 </script>
 
 <details>
-  <summary>Tuning, capo and start speed</summary>
+  <summary>Tuning and capo</summary>
   <div class="row fields">
     <label class="row">
       Tuning
@@ -44,19 +51,9 @@
         onchange={(e) => save({ capo: num(e, 0, 12) })}
       />
     </label>
-    <label class="row">
-      Start speed
-      <input
-        type="number"
-        min="25"
-        max="150"
-        step="5"
-        value={song.defaultSpeed}
-        onchange={(e) => save({ defaultSpeed: num(e, 25, 150) })}
-      />
-      %
-    </label>
-    <button class="btn link" onclick={showOnNeck}>See it on the fretboard</button>
+    <button class="btn link" onclick={showOnNeck}>
+      {key ? `See ${prettyNote(key.tonic)} ${key.mode} on the fretboard` : 'See the fretboard'}
+    </button>
   </div>
 </details>
 

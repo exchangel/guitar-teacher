@@ -1,5 +1,7 @@
 import type { AlphaTabApi, model } from '@coderline/alphatab';
 import { tuningFromMidi } from '../core/theory/fretboard';
+import { estimateKey, type KeyEstimate } from '../core/theory/keyFinder';
+import { barsBetween } from './bars';
 
 /** alphaTab is large, so it loads only when a score is first shown. */
 const loadAlphaTab = () => import('@coderline/alphatab');
@@ -14,6 +16,8 @@ export interface ScoreInfo {
   /** Id of a known tuning (see core/theory/fretboard), or the name the file gives. */
   tuning: string;
   capo: number;
+  /** Estimated from how long each pitch class sounds; null for drums only. */
+  key: KeyEstimate | null;
 }
 
 export interface ViewOptions {
@@ -74,6 +78,30 @@ export class ScoreView {
     this.api.playerReady.on(cb);
   }
 
+  /**
+   * Dragging across the score from one beat to another picks whole bars (1-based).
+   * A plain click still moves the playhead.
+   */
+  onBarsSelected(cb: (start: number, end: number) => void): void {
+    let from: model.Beat | null = null;
+    let to: model.Beat | null = null;
+    this.api.beatMouseDown.on((beat) => {
+      from = beat;
+      to = null;
+    });
+    this.api.beatMouseMove.on((beat) => {
+      if (from && beat !== from) to = beat;
+    });
+    this.api.beatMouseUp.on(() => {
+      if (from && to) {
+        const r = barsBetween(from.voice.bar.masterBar.index, to.voice.bar.masterBar.index);
+        cb(r.start, r.end);
+      }
+      from = null;
+      to = null;
+    });
+  }
+
   /** Fires each time playback jumps back to the start of the loop. */
   onLoop(cb: () => void): void {
     let last = 0;
@@ -111,16 +139,31 @@ export class ScoreView {
     const first = startBar === null ? undefined : bars[startBar - 1];
     const last = endBar === undefined ? undefined : bars[endBar - 1];
     if (!first || !last) {
+      this.api.clearPlaybackRangeHighlight();
       this.api.playbackRange = null;
       this.api.isLooping = false;
       return;
     }
-    this.api.playbackRange = {
-      startTick: first.start,
-      endTick: last.start + last.calculateDuration(),
-    };
+    // Marking the bars' first and last beats shows whole bars on the score and sets
+    // the matching playback range, repeats included.
+    const staff = this.api.tracks[0]?.staves[0];
+    const firstBeat = staff?.bars[first.index]?.voices[0]?.beats[0];
+    const lastBeat = staff?.bars[last.index]?.voices[0]?.beats.at(-1);
+    if (firstBeat && lastBeat && firstBeat !== lastBeat) {
+      this.api.highlightPlaybackRange(firstBeat, lastBeat);
+      this.api.applyPlaybackRangeFromHighlight();
+      this.api.isLooping = true;
+      return;
+    }
+    // A single beat can't be highlighted as a range: set the ticks directly.
+    // Playback ticks count repeats; the score's own ticks don't.
+    const ticks = this.api.tickCache;
+    const range = ticks
+      ? { startTick: ticks.getMasterBar(first).start, endTick: ticks.getMasterBar(last).end }
+      : { startTick: first.start, endTick: last.start + last.calculateDuration() };
+    this.api.playbackRange = range;
     this.api.isLooping = true;
-    this.api.tickPosition = first.start;
+    this.api.tickPosition = range.startTick;
   }
 
   playPause(): void {
@@ -146,7 +189,30 @@ function scoreInfo(score: model.Score): ScoreInfo {
     tracks: score.tracks.map((t) => ({ index: t.index, name: t.name || `Track ${t.index + 1}` })),
     tuning: tuningFromMidi(tuning?.tunings ?? [])?.id ?? tuning?.name ?? '',
     capo: staff?.capo ?? 0,
+    key: estimateKey(pitchWeights(score)),
   };
+}
+
+/** How long each pitch class sounds, in ticks, over all pitched tracks (capo included). */
+function pitchWeights(score: model.Score): number[] {
+  const w = new Array<number>(12).fill(0);
+  for (const track of score.tracks) {
+    for (const staff of track.staves) {
+      if (staff.isPercussion) continue;
+      for (const bar of staff.bars) {
+        for (const voice of bar.voices) {
+          for (const beat of voice.beats) {
+            for (const note of beat.notes) {
+              if (note.isDead) continue;
+              const pc = ((note.realValue % 12) + 12) % 12;
+              w[pc] = (w[pc] ?? 0) + beat.playbackDuration;
+            }
+          }
+        }
+      }
+    }
+  }
+  return w;
 }
 
 /** Parses a file without rendering, to validate an import and read its title. */

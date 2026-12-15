@@ -20,7 +20,13 @@ export class EarTrainer {
   unlocked = $state(0);
   tonic = $state('C');
   question = $state<Question | null>(null);
-  feedback = $state<{ correct: boolean; answer: string; degree: string } | null>(null);
+  feedback = $state<{
+    correct: boolean;
+    answer: string;
+    degree: string;
+    /** The wrong answer as it was played back. */
+    answeredMidi: number | null;
+  } | null>(null);
   waiting = $state(false);
   recent = $state<boolean[]>([]);
   private previous: string | undefined;
@@ -96,7 +102,8 @@ export class EarTrainer {
     const q = this.question;
     if (!q || this.feedback || this.waiting) return;
     const correct = degree === q.degree;
-    this.feedback = { correct, answer: degree, degree: q.degree };
+    const answeredMidi = correct ? null : this.midiFor(degree);
+    this.feedback = { correct, answer: degree, degree: q.degree, answeredMidi };
     this.recent = [...this.recent, correct].slice(-settings.ear.promoteWindow);
     const id = this.srsId(q.degree);
     const row = (await db.srs.get(id)) ?? { id, box: 1 };
@@ -108,7 +115,7 @@ export class EarTrainer {
       answer: degree,
       correct,
     });
-    if (!correct) await playNotes([this.midiFor(degree), q.midi], 0.8);
+    if (answeredMidi !== null) await playNotes([answeredMidi, q.midi], 0.8);
     if (settings.ear.resolve) await playResolution(q.midi, this.tonic, this.stage.mode);
     await this.checkPromotion();
   }

@@ -30,6 +30,13 @@ export const GLYPH = {
   percussionClef: '',
   downStroke: '',
   upStroke: '',
+  gClef: '\uE050',
+  fClef: '\uE062',
+  flat: '\uE260',
+  natural: '\uE261',
+  sharp: '\uE262',
+  doubleSharp: '\uE263',
+  doubleFlat: '\uE264',
 } as const;
 
 /** Time signature digits as SMuFL glyphs. */

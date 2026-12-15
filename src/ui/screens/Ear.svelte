@@ -4,9 +4,11 @@
   import { startDrone } from '../../audio/sounds';
   import { earStages } from '../../core/curriculum/content';
   import { degreeForChroma } from '../../core/ear/degrees';
+  import { earScore } from '../../core/ear/notation';
   import { degreeSemitones } from '../../core/theory/scales';
   import { logPractice } from '../../data/repo';
   import { settings } from '../../settings/store.svelte';
+  import EarStaff from '../components/EarStaff.svelte';
   import { audioState, ensureInput } from '../lib/audioState.svelte';
   import { playCadence, stopEarSound, tonicMidi } from '../lib/earSound';
   import { EarTrainer } from '../lib/earTrainer.svelte';
@@ -21,6 +23,22 @@
 
   $effect(() => {
     void t.init();
+  });
+
+  /** What the round played, written out once it is answered. */
+  const score = $derived.by(() => {
+    const q = t.question;
+    const f = t.feedback;
+    if (!q || !f) return null;
+    return earScore({
+      tonic: t.tonic,
+      mode: t.stage.mode,
+      cadence: settings.ear.cadence,
+      root: tonicMidi(t.tonic) + 12,
+      heard: { midi: q.midi, degree: q.degree },
+      answered: f.answeredMidi === null ? undefined : { midi: f.answeredMidi, degree: f.answer },
+      resolution: settings.ear.resolve,
+    });
   });
 
   const pads = $derived(
@@ -150,6 +168,8 @@
       </span>
     {/if}
   </p>
+
+  {#if score}<EarStaff {score} correct={!!t.feedback?.correct} />{/if}
 
   <p class="small quiet">
     {#if t.accuracy !== null}Last {t.recent.length}: {percent(t.accuracy)} correct.{/if}

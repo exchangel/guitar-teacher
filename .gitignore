@@ -6,3 +6,6 @@ coverage/
 # copied from @coderline/alphatab at build time
 public/font/
 public/soundfont/
+
+# Personal song list (see README)
+content/songs/wishlist.json

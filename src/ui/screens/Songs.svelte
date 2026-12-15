@@ -6,6 +6,7 @@
   import { deleteSong, listSongs, saveSong } from '../../data/repo';
   import { readAlphaTexInfo, readScoreInfo, type ScoreInfo } from '../../notation/player';
   import SongPlayer from '../components/SongPlayer.svelte';
+  import SongWishlist from '../components/SongWishlist.svelte';
   import { shortDay } from '../lib/chartScale';
   import { route } from '../lib/router.svelte';
   import { isTexFile } from '../lib/songSession.svelte';
@@ -21,7 +22,8 @@
   const refresh = async () => (songs = await listSongs());
   onMount(refresh);
 
-  async function addFile(file: File) {
+  /** Reads a score into the library; `title` names it when added from the list. */
+  async function addFile(file: File, title?: string) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let info: ScoreInfo;
     try {
@@ -34,7 +36,7 @@
       );
     }
     await saveSong({
-      title: info.title === 'Untitled' ? file.name.replace(/\.[^.]+$/, '') : info.title,
+      title: title ?? (info.title === 'Untitled' ? file.name.replace(/\.[^.]+$/, '') : info.title),
       fileName: file.name,
       file: new Blob([bytes]),
       addedAt: dayOf(),
@@ -61,6 +63,17 @@
   }
 
   const addDemo = () => importFiles([new File([demoTex], 'arpeggio-study.alphatex')]);
+
+  async function addWished(file: File, title: string) {
+    error = '';
+    try {
+      await addFile(file, title);
+    } catch (e) {
+      error = (e as Error).message;
+      throw e;
+    }
+    await refresh();
+  }
 
   async function remove(s: Song) {
     if (!confirm(`Remove ${s.title} and its practice history?`)) return;
@@ -129,6 +142,8 @@
       <button class="btn link" onclick={addDemo}>add a short demo study</button> to try the player.
     </p>
   {/if}
+
+  <SongWishlist have={songs.map((x) => x.title)} onimport={addWished} />
 {/if}
 
 <style>

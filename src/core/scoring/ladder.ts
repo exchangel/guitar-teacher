@@ -7,6 +7,7 @@ export interface LadderState {
 export interface LadderRules {
   step: number;
   failsBeforeStepDown: number;
+  /** The ladder never steps down below this (a tempo already below it stays). */
   minBpm: number;
   maxBpm?: number;
 }
@@ -20,9 +21,18 @@ export function nextTempo(state: LadderState, clean: boolean, rules: LadderRules
   if (clean) return { bpm: Math.min(max, state.bpm + rules.step), fails: 0 };
   const fails = state.fails + 1;
   if (fails >= rules.failsBeforeStepDown) {
-    return { bpm: Math.max(rules.minBpm, state.bpm - rules.step), fails: 0 };
+    const floor = Math.min(rules.minBpm, state.bpm);
+    return { bpm: Math.max(floor, state.bpm - rules.step), fails: 0 };
   }
   return { bpm: state.bpm, fails };
+}
+
+/**
+ * The ladder state for an attempt at `playedBpm`: the saved state if that is the
+ * tempo played, otherwise a fresh start from the tempo chosen by hand.
+ */
+export function ladderAt(saved: LadderState, playedBpm: number): LadderState {
+  return saved.bpm === playedBpm ? saved : { bpm: playedBpm, fails: 0 };
 }
 
 export interface LoopState {

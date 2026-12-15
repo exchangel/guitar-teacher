@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cleanDaysAtTarget, isMastered, suggestedUnit } from '../curriculum/mastery';
 import { createRng } from '../util/rng';
 import { cleanIssues, isClean } from './clean';
-import { afterLoop, nextTempo } from './ladder';
+import { afterLoop, ladderAt, nextTempo } from './ladder';
 import { matchOnsets, matchWindow } from './match';
 import { computeMetrics } from './metrics';
 
@@ -84,6 +84,22 @@ describe('tempo ladder', () => {
     expect(once).toEqual({ bpm: 60, fails: 1 });
     expect(nextTempo(once, false, rules)).toEqual({ bpm: 56, fails: 0 });
     expect(nextTempo({ bpm: 40, fails: 1 }, false, rules).bpm).toBe(40);
+  });
+
+  it('never steps below the floor, and keeps a tempo already under it', () => {
+    const floor = { ...rules, minBpm: 60 };
+    expect(nextTempo({ bpm: 62, fails: 1 }, false, floor)).toEqual({ bpm: 60, fails: 0 });
+    expect(nextTempo({ bpm: 60, fails: 1 }, false, floor)).toEqual({ bpm: 60, fails: 0 });
+    expect(nextTempo({ bpm: 50, fails: 1 }, false, floor)).toEqual({ bpm: 50, fails: 0 });
+    expect(nextTempo({ bpm: 50, fails: 0 }, true, floor)).toEqual({ bpm: 54, fails: 0 });
+  });
+
+  it('continues from a tempo chosen by hand', () => {
+    const saved = { bpm: 60, fails: 1 };
+    expect(ladderAt(saved, 60)).toBe(saved);
+    expect(ladderAt(saved, 80)).toEqual({ bpm: 80, fails: 0 });
+    expect(nextTempo(ladderAt(saved, 80), true, rules)).toEqual({ bpm: 84, fails: 0 });
+    expect(nextTempo(ladderAt(saved, 80), false, rules)).toEqual({ bpm: 80, fails: 1 });
   });
 });
 

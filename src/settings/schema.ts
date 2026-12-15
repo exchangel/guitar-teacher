@@ -155,6 +155,11 @@ export const SettingsSchema = z.object({
       bars: int(4, 1, 8, { title: 'Bars per exercise' }),
       repeats: int(1, 1, 8, { title: 'Play the exercise this many times in a row' }),
       startBpm: int(60, 30, 160, { title: 'Starting tempo', unit: 'bpm' }),
+      minBpm: int(60, 30, 160, {
+        title: 'Lowest tempo',
+        unit: 'bpm',
+        description: 'Misses never step the tempo down below this. Very slow tempos are hard too.',
+      }),
       tempoStep: int(4, 1, 20, { title: 'Tempo step', unit: 'bpm' }),
       failsBeforeStepDown: int(2, 1, 6, {
         title: 'Misses before stepping down',

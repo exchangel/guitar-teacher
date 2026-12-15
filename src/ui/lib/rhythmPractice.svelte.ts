@@ -7,7 +7,7 @@ import { cellsOf, expandExercise, practiceExercise } from '../../core/rhythm/exe
 import { generateExercise } from '../../core/rhythm/generator';
 import { getMeter } from '../../core/rhythm/meter';
 import { cleanIssues } from '../../core/scoring/clean';
-import { nextTempo } from '../../core/scoring/ladder';
+import { ladderAt, nextTempo } from '../../core/scoring/ladder';
 import type { Metrics } from '../../core/scoring/metrics';
 import { createRng } from '../../core/util/rng';
 import type { RhythmMode } from '../../data/models';
@@ -126,8 +126,11 @@ export class RhythmPractice {
     this.focus(null);
   }
 
+  /** A tempo set by hand is kept: the ladder continues from it. */
   nudgeBpm(delta: number): void {
     this.bpm = Math.min(300, Math.max(30, this.bpm + delta));
+    this.ladder = ladderAt(this.ladder, this.bpm);
+    void setKV(ladderKey(this.unitId, this.ladderMode), this.ladder);
   }
 
   private async loadProgress(): Promise<void> {
@@ -137,6 +140,7 @@ export class RhythmPractice {
       bpm: cur.startBpm,
       fails: 0,
     });
+    if (this.ladder.bpm < cur.minBpm) this.ladder = { bpm: cur.minBpm, fails: 0 };
     this.bpm = this.ladder.bpm;
     const attempts = await attemptsFor(unitId, ladderMode);
     this.cleanDays = cleanDaysAtTarget(attempts, rhythmUnit(unitId).targetBpm);
@@ -203,10 +207,10 @@ export class RhythmPractice {
     match.missed.forEach((i) => this.missed.add(i));
     this.extras = match.extra.map((i) => (res.onsets[i]! - r.start) / r.spq);
     const issues = cleanIssues(metrics, cur);
-    const next = nextTempo(this.ladder, issues.length === 0, {
+    const next = nextTempo(ladderAt(this.ladder, this.bpm), issues.length === 0, {
       step: cur.tempoStep,
       failsBeforeStepDown: cur.failsBeforeStepDown,
-      minBpm: 30,
+      minBpm: cur.minBpm,
     });
     this.result = { metrics, issues, bpm: this.bpm, next: next.bpm };
     await addAttempt({

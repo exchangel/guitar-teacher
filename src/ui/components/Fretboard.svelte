@@ -19,9 +19,19 @@
     marks: Mark[];
     /** Highlighted fret range (region lock). */
     range?: [number, number] | null;
+    /** A string to pick out (a drill asking about it); the others dim. */
+    focusString?: number | null;
     onpick?: (string: number, fret: number) => void;
   }
-  let { tuning, frets, capo = 0, marks, range = null, onpick }: Props = $props();
+  let {
+    tuning,
+    frets,
+    capo = 0,
+    marks,
+    range = null,
+    focusString = null,
+    onpick,
+  }: Props = $props();
 
   const W = 1000;
   /** String names sit in a gutter left of the open-string column. */
@@ -40,6 +50,12 @@
   const fx = (f: number) => (f === 0 ? (GUTTER + OPEN) / 2 : (wire[f - 1]! + wire[f]!) / 2);
   const sy = (s: number) => TOP + (n - 1 - s) * GAP;
   const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
+  /** Guitarists write the top string in lower case when both E strings share a name. */
+  const openName = (i: number) => {
+    const name = Note.pitchClass(tuning.strings[i] ?? '');
+    const lowest = Note.pitchClass(tuning.strings[0] ?? '');
+    return i === n - 1 && i > 0 && name === lowest ? name.toLowerCase() : name;
+  };
 </script>
 
 <div class="scroll">
@@ -85,16 +101,18 @@
         rx="3"
       />
     {/if}
-    {#each tuning.strings as s, i (i)}
+    {#each tuning.strings as _, i (i)}
       <line
         class="string"
+        class:focus={focusString === i}
+        class:faded={focusString !== null && focusString !== i}
         x1={OPEN}
         x2={wire[frets]}
         y1={sy(i)}
         y2={sy(i)}
         style:stroke-width={1 + (n - 1 - i) * 0.35}
       />
-      <text class="open" x="4" y={sy(i) + 5}>{Note.pitchClass(s)}</text>
+      <text class="open" class:focus={focusString === i} x="4" y={sy(i) + 5}>{openName(i)}</text>
     {/each}
 
     {#if onpick}
@@ -177,6 +195,17 @@
   }
   .string {
     stroke: #d9d4c7;
+  }
+  .string.focus {
+    stroke: #fff6dc;
+    filter: drop-shadow(0 0 3px rgba(255, 230, 160, 0.8));
+  }
+  .string.faded {
+    opacity: 0.45;
+  }
+  .open.focus {
+    fill: var(--ink);
+    font-weight: 700;
   }
   .hitbox {
     fill: transparent;

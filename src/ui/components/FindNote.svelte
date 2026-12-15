@@ -65,7 +65,7 @@
     )} string
     {#if q.answered === 'right'}<span class="ok">Right</span>
     {:else if q.answered === 'wrong'}<span class="bad">
-        Not there. The blue dots show where it is.
+        {q.feedback} The blue dots show where {prettyNote(q.question.note)} is.
       </span>{/if}
   {:else}
     Name notes without counting up from the open string.
@@ -76,6 +76,7 @@
   {tuning}
   frets={settings.display.frets}
   marks={q.marks}
+  focusString={q.question?.string ?? null}
   onpick={(s, f) => q.pick(s, f)}
 />
 

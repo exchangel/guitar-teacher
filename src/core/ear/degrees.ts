@@ -1,0 +1,40 @@
+import { degreeSemitones } from '../theory/scales';
+import type { KeyMode } from '../theory/keys';
+
+export const MODE_SCALE: Record<KeyMode, number[]> = {
+  major: [0, 2, 4, 5, 7, 9, 11],
+  minor: [0, 2, 3, 5, 7, 8, 10],
+};
+
+/**
+ * Stepwise path from a degree to the nearest tonic, through the key's scale tones.
+ * Lower half resolves down to 1, upper half up to 8. Returns semitones from the tonic.
+ */
+export function resolutionPath(semitones: number, mode: KeyMode): number[] {
+  const s = ((semitones % 12) + 12) % 12;
+  const scale = MODE_SCALE[mode];
+  if (s === 0) return [0];
+  if (s <= 6) return [s, ...scale.filter((t) => t < s).reverse()];
+  return [s, ...scale.filter((t) => t > s), 12];
+}
+
+/** Chord voicings (semitones from tonic) for a cadence that sets up the key. */
+export function cadenceChords(mode: KeyMode, kind: 'I-IV-V-I' | 'I-V-I'): number[][] {
+  const third = mode === 'major' ? 4 : 3;
+  const sixth = mode === 'major' ? 9 : 8;
+  const I = [-12, 0, third, 7];
+  const IV = [-7, 0, 5, sixth];
+  // V is major in both modes (raised leading tone defines the minor key).
+  const V = [-5, -1, 2, 7];
+  return kind === 'I-IV-V-I' ? [I, IV, V, I] : [I, V, I];
+}
+
+/** Maps a played pitch class to one of the stage's degrees, if any. */
+export function degreeForChroma(
+  chroma: number,
+  tonicChroma: number,
+  degrees: readonly string[],
+): string | null {
+  const s = (((chroma - tonicChroma) % 12) + 12) % 12;
+  return degrees.find((d) => degreeSemitones(d) === s) ?? null;
+}

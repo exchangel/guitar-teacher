@@ -1,0 +1,84 @@
+{
+  "units": [
+    {
+      "id": "T1",
+      "title": "Notes on the fretboard",
+      "topics": ["E and A strings first, then all strings", "Octave shapes", "Interval shapes"],
+      "goal": "Name any note on the low strings within two seconds.",
+      "exercises": ["find-note", "explore"]
+    },
+    {
+      "id": "T2",
+      "title": "The major scale and its chords",
+      "topics": ["Scale degrees", "Diatonic triads", "Roman numerals", "Circle of fifths"],
+      "goal": "Name the chords of any major key.",
+      "exercises": ["chords-of-key", "explore"]
+    },
+    {
+      "id": "T3",
+      "title": "CAGED and upper-string triads",
+      "topics": [
+        "Five major and minor shapes",
+        "Connecting shapes up the neck",
+        "Triads on strings 1-2-3"
+      ],
+      "goal": "Play one chord in all five shapes.",
+      "exercises": ["explore"]
+    },
+    {
+      "id": "T4",
+      "title": "Minor keys and pentatonics",
+      "topics": [
+        "Relative and parallel minor",
+        "Five pentatonic positions tied to CAGED",
+        "Blues scale",
+        "12-bar blues"
+      ],
+      "goal": "Solo across two pentatonic positions over a 12-bar blues.",
+      "exercises": ["explore", "chords-of-key"]
+    },
+    {
+      "id": "T5",
+      "title": "Seventh chords",
+      "topics": ["maj7, m7, 7, m7b5", "Shell voicings", "ii-V-I", "Guide tones (3 and 7)"],
+      "goal": "Play ii-V-I with shell voicings in three keys.",
+      "exercises": ["chords-of-key", "explore"]
+    },
+    {
+      "id": "T6",
+      "title": "Borrowed and secondary chords",
+      "topics": [
+        "bVII and iv from the parallel minor",
+        "Harmonic minor and V7 in minor",
+        "Secondary dominants"
+      ],
+      "goal": "Explain every chord in a song that leaves the key.",
+      "exercises": ["explore"]
+    },
+    {
+      "id": "T7",
+      "title": "Modes in context",
+      "topics": [
+        "Dorian and Mixolydian first",
+        "Then Lydian and Phrygian",
+        "Each mode's color note"
+      ],
+      "goal": "Hear and play the color note of each mode over a drone.",
+      "exercises": ["explore"]
+    },
+    {
+      "id": "T8",
+      "title": "Improvisation",
+      "topics": ["Target chord tones", "Develop a motif", "Call and response"],
+      "goal": "Improvise 16 bars that land on chord tones at each change.",
+      "exercises": ["explore"]
+    },
+    {
+      "id": "T9",
+      "title": "Writing",
+      "topics": ["An 8-bar progression", "A melody over it", "Use only material you've learned"],
+      "goal": "Write and record one 8-bar piece.",
+      "exercises": ["explore"]
+    }
+  ]
+}

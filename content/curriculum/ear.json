@@ -1,0 +1,46 @@
+{
+  "stages": [
+    { "id": "M1", "title": "Major: 1 and 5", "mode": "major", "degrees": ["1", "5"] },
+    { "id": "M2", "title": "Major: add 3", "mode": "major", "degrees": ["1", "3", "5"] },
+    { "id": "M3", "title": "Major: add 4", "mode": "major", "degrees": ["1", "3", "4", "5"] },
+    { "id": "M4", "title": "Major: add 6", "mode": "major", "degrees": ["1", "3", "4", "5", "6"] },
+    {
+      "id": "M5",
+      "title": "Major: add 2",
+      "mode": "major",
+      "degrees": ["1", "2", "3", "4", "5", "6"]
+    },
+    {
+      "id": "M6",
+      "title": "Major: all seven",
+      "mode": "major",
+      "degrees": ["1", "2", "3", "4", "5", "6", "7"]
+    },
+    { "id": "N1", "title": "Minor: 1, b3, 5", "mode": "minor", "degrees": ["1", "b3", "5"] },
+    { "id": "N2", "title": "Minor: add 4", "mode": "minor", "degrees": ["1", "b3", "4", "5"] },
+    {
+      "id": "N3",
+      "title": "Minor: add 2 and b6",
+      "mode": "minor",
+      "degrees": ["1", "2", "b3", "4", "5", "b6"]
+    },
+    {
+      "id": "N4",
+      "title": "Minor: all seven",
+      "mode": "minor",
+      "degrees": ["1", "2", "b3", "4", "5", "b6", "b7"]
+    },
+    {
+      "id": "C1",
+      "title": "Chromatic: b3 and b7 in major",
+      "mode": "major",
+      "degrees": ["1", "2", "3", "4", "5", "6", "7", "b3", "b7"]
+    },
+    {
+      "id": "C2",
+      "title": "Chromatic: all twelve",
+      "mode": "major",
+      "degrees": ["1", "b2", "2", "b3", "3", "4", "#4", "5", "b6", "6", "b7", "7"]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "cellGroups": [
+    {
+      "id": "A",
+      "label": "Quarters and eighths",
+      "cells": ["x---", "x-x-", "--x-"],
+      "note": "Quarter, two 8ths, offbeat 8th"
+    },
+    {
+      "id": "B",
+      "label": "Sixteenths",
+      "cells": ["xxxx", "x-xx", "xxx-"],
+      "note": "Four 16ths, 1 + a, 1 e +"
+    },
+    {
+      "id": "C",
+      "label": "Dotted figures",
+      "cells": ["x--x", "xx--", "xx-x"],
+      "note": "Dotted 8th + 16th, its reverse, gallop"
+    },
+    {
+      "id": "D",
+      "label": "Late starts",
+      "cells": ["-xxx", "--xx", "-xx-"],
+      "note": "Groups that start after the beat"
+    },
+    {
+      "id": "E",
+      "label": "Lone e and a",
+      "cells": ["-x-x", "-x--", "---x"],
+      "note": "The hardest positions"
+    },
+    {
+      "id": "T",
+      "label": "Triplets",
+      "cells": ["xxx", "x-x", "xx-", "-xx", "-x-", "--x", "x--"],
+      "note": "x-x is the core of the shuffle"
+    }
+  ],
+  "units": [
+    {
+      "id": "R1",
+      "title": "Quarters and eighths",
+      "summary": "Steady quarters, 8ths, offbeat 8ths and whole-beat rests.",
+      "meters": ["4/4"],
+      "cells": ["x---", "x-x-", "--x-", "----"],
+      "review": [],
+      "targetBpm": 100
+    },
+    {
+      "id": "R2",
+      "title": "Sixteenths I",
+      "summary": "Four 16ths and the two three-note figures.",
+      "meters": ["4/4"],
+      "cells": ["xxxx", "x-xx", "xxx-"],
+      "review": ["R1"],
+      "targetBpm": 90
+    },
+    {
+      "id": "R3",
+      "title": "Sixteenths II",
+      "summary": "Dotted 8th + 16th, its reverse and the gallop.",
+      "meters": ["4/4"],
+      "cells": ["x--x", "xx--", "xx-x"],
+      "review": ["R1", "R2"],
+      "targetBpm": 90
+    },
+    {
+      "id": "R4",
+      "title": "Sixteenths III",
+      "summary": "Figures that start after the beat, and lone e's and a's.",
+      "meters": ["4/4"],
+      "cells": ["-xxx", "--xx", "-xx-", "-x-x", "-x--", "---x"],
+      "review": ["R2", "R3"],
+      "targetBpm": 80
+    },
+    {
+      "id": "R5",
+      "title": "Syncopation",
+      "summary": "Notes tied across the beat: anticipations used in funk and bossa.",
+      "meters": ["4/4"],
+      "cells": ["_-x-", "_---", "_-xx", "_x-x", "x--x", "---x"],
+      "review": ["R1", "R2", "R4"],
+      "targetBpm": 90
+    },
+    {
+      "id": "R6",
+      "title": "Triplets",
+      "summary": "All triplet figures, mixed with straight quarters and 8ths.",
+      "meters": ["4/4"],
+      "cells": ["xxx", "x-x", "xx-", "-xx", "-x-", "--x", "x--"],
+      "review": ["R1"],
+      "targetBpm": 90
+    },
+    {
+      "id": "R7",
+      "title": "Swing and shuffle",
+      "summary": "Swung 8ths (x-x) with triplet fills. Compare with straight 8ths in Listen.",
+      "meters": ["4/4"],
+      "cells": ["x-x", "x--", "--x", "xxx"],
+      "review": [],
+      "feel": "swing",
+      "grids": ["triplet"],
+      "targetBpm": 100
+    },
+    {
+      "id": "R8",
+      "title": "Three-feel and compound meters",
+      "summary": "3/4 against 6/8, and 12/8 slow blues. In 6/8 and 12/8 the BPM is the dotted quarter.",
+      "meters": ["6/8", "3/4", "12/8"],
+      "cells": ["xxx", "x-x", "x--", "xx-", "-xx", "--x"],
+      "review": ["R1", "R2"],
+      "grids": ["8th", "16th"],
+      "targetBpm": 80
+    },
+    {
+      "id": "R9",
+      "title": "Odd meters",
+      "summary": "5/4, 7/8 as 2+2+3 and 3+2+2, and 7/4.",
+      "meters": ["7/8a", "7/8b", "5/4", "7/4"],
+      "cells": ["xx", "x-", "-x", "xxx", "x-x", "x--"],
+      "review": ["R1"],
+      "grids": ["8th", "16th"],
+      "targetBpm": 90
+    },
+    {
+      "id": "R10",
+      "title": "Advanced",
+      "summary": "Sixteenths inside odd and compound meters.",
+      "meters": ["7/8a", "7/8b", "6/8", "5/4"],
+      "cells": ["xxxxxx", "x-xxx-", "xxx-x-", "x-x-xx", "x--xx-", "xxxx", "x-xx", "xx-x"],
+      "review": ["R2", "R3", "R4", "R9"],
+      "grids": ["8th", "16th"],
+      "targetBpm": 80
+    }
+  ]
+}

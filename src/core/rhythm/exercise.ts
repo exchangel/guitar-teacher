@@ -25,6 +25,8 @@ export interface Slot {
   char: string;
   pick: Pick;
   position: string;
+  /** On the grid the hand moves in, so it is counted and shown (an "e" is hidden in 8th motion). */
+  onMotion: boolean;
 }
 
 export interface Expanded {
@@ -33,11 +35,27 @@ export interface Expanded {
   notes: Slot[];
   length: number;
   barLength: number;
+  motion: Motion;
+}
+
+/** Straight subdivision the picking hand moves in. */
+export type Motion = '8th' | '16th';
+
+/**
+ * The hand moves in 16ths only if some note falls on an "e" or "a".
+ * Otherwise it moves in 8ths: down on the beat, up on the "+".
+ */
+export function motionOf(ex: Exercise): Motion {
+  const groups = getMeter(ex.meterId).groups;
+  const offEighth = (cell: string, g: number) =>
+    gridOf(groups[g] ?? 0, cell) === '16th' && [...cell].some((c, i) => c === 'x' && i % 2 === 1);
+  return ex.bars.some((cells) => cells.some(offEighth)) ? '16th' : '8th';
 }
 
 export function expandExercise(ex: Exercise): Expanded {
   const meter = getMeter(ex.meterId);
   const bl = barLength(meter);
+  const motion = motionOf(ex);
   const slots: Slot[] = [];
   ex.bars.forEach((cells, bar) => {
     let qInGroup = 0;
@@ -60,8 +78,9 @@ export function expandExercise(ex: Exercise): Expanded {
           grid,
           cell,
           char: cell[i]!,
-          pick: pickDirection(grid, qInBar, i, cell, ex.feel),
+          pick: pickDirection(grid === 'triplet' ? grid : motion, qInBar, i, cell, ex.feel),
           position: positionName(grid, i, cell.length),
+          onMotion: grid !== '16th' || motion === '16th' || i % 2 === 0,
         });
       }
       qInGroup += len;
@@ -73,7 +92,14 @@ export function expandExercise(ex: Exercise): Expanded {
     notes: slots.filter((s) => s.char === 'x'),
     length: ex.bars.length * bl,
     barLength: bl,
+    motion,
   };
+}
+
+/** The exercise to play: one bar or all, played `times` times in a row. */
+export function practiceExercise(ex: Exercise, focusBar: number | null, times: number): Exercise {
+  const bars = focusBar !== null && ex.bars[focusBar] ? [ex.bars[focusBar]] : ex.bars;
+  return { ...ex, bars: Array.from({ length: Math.max(1, times) }, () => bars).flat() };
 }
 
 /** Distinct cells used in an exercise. */

@@ -3,7 +3,7 @@ import { perfToContextTime } from '../../audio/context';
 import { rhythmUnit, rhythmUnits } from '../../core/curriculum/content';
 import { cleanDaysAtTarget, suggestedUnit } from '../../core/curriculum/mastery';
 import { getCountingSystem, syllable } from '../../core/rhythm/counting';
-import { cellsOf, expandExercise } from '../../core/rhythm/exercise';
+import { cellsOf, expandExercise, practiceExercise } from '../../core/rhythm/exercise';
 import { generateExercise } from '../../core/rhythm/generator';
 import { getMeter } from '../../core/rhythm/meter';
 import { cleanIssues } from '../../core/scoring/clean';
@@ -40,6 +40,8 @@ export class RhythmPractice {
   mode = $state<RunMode>('tap');
   bpm = $state(settings.curriculum.startBpm);
   seed = $state(Date.now() % 100000);
+  /** One bar picked to practise alone, or null for all bars. */
+  focusBar = $state<number | null>(null);
   cleanDays = $state(0);
   run = $state<Run | null>(null);
   cursor = $state<number | null>(null);
@@ -50,7 +52,8 @@ export class RhythmPractice {
   private ladder: LadderKV = { bpm: settings.curriculum.startBpm, fails: 0 };
 
   unit = $derived(rhythmUnit(this.unitId));
-  ex = $derived(
+  /** The generated exercise, before picking a bar or repeating. */
+  base = $derived(
     generateExercise(this.unit, rhythmUnits, {
       bars: settings.curriculum.bars,
       newRatio: settings.curriculum.newRatio,
@@ -58,6 +61,8 @@ export class RhythmPractice {
       meterId: this.meterId,
     }),
   );
+  /** What is played and scored. */
+  ex = $derived(practiceExercise(this.base, this.focusBar, settings.curriculum.repeats));
   expanded = $derived(expandExercise(this.ex));
   ladderMode = $derived<RhythmMode>(this.mode === 'string' ? 'string' : 'tap');
   syllables = $derived.by(() => {
@@ -90,13 +95,13 @@ export class RhythmPractice {
   async selectUnit(id: string): Promise<void> {
     this.unitId = id;
     this.meterId = rhythmUnit(id).meters[0]!;
-    this.reset();
+    this.focus(null);
     await this.loadProgress();
   }
 
   selectMeter(id: string): void {
     this.meterId = id;
-    this.reset();
+    this.focus(null);
   }
 
   async setMode(m: RunMode): Promise<void> {
@@ -107,7 +112,18 @@ export class RhythmPractice {
 
   newExercise(): void {
     this.seed++;
+    this.focus(null);
+  }
+
+  /** Practise one bar alone (or all bars again with null). */
+  focus(bar: number | null): void {
+    this.focusBar = bar;
     this.reset();
+  }
+
+  setBars(n: number): void {
+    settings.curriculum.bars = n;
+    this.focus(null);
   }
 
   nudgeBpm(delta: number): void {
@@ -154,6 +170,7 @@ export class RhythmPractice {
         mode: this.mode,
         click: { ...settings.metronome },
         windowCapMs: settings.audio.windowMs,
+        tapKey: settings.audio.tapKey,
         offsetSec,
         input,
       },

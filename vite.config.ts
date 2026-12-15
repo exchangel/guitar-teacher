@@ -9,7 +9,5 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
-    // The on-disk module cache intermittently breaks runs after file changes on Windows.
-    fsModuleCache: false,
   },
 });

@@ -2,12 +2,12 @@
   import { onDestroy } from 'svelte';
   import { rhythmUnits } from '../../core/curriculum/content';
   import { getMeter } from '../../core/rhythm/meter';
-  import { exerciseToAlphaTex } from '../../notation/alphatex';
   import { settings } from '../../settings/store.svelte';
   import RhythmResults from '../components/RhythmResults.svelte';
-  import StaffView from '../components/StaffView.svelte';
-  import TimingLane from '../components/TimingLane.svelte';
+  import RhythmStaff from '../components/RhythmStaff.svelte';
   import { audioState } from '../lib/audioState.svelte';
+  import { keyName } from '../lib/format';
+  import { GLYPH } from '../lib/musicFont';
   import { go, route } from '../lib/router.svelte';
   import { RhythmPractice } from '../lib/rhythmPractice.svelte';
   import type { RunMode } from '../lib/rhythmRun';
@@ -27,7 +27,7 @@
   ];
   const hint = $derived(
     p.mode === 'tap'
-      ? 'Tap Space on each note.'
+      ? `Tap ${keyName(settings.audio.tapKey)} on each note.`
       : p.mode === 'string'
         ? 'Play muted notes on one string.'
         : 'Count along.',
@@ -103,8 +103,58 @@
   </p>
 {/if}
 
-<TimingLane
-  ex={p.expanded}
+<div class="row practice">
+  <div class="opt">
+    <span class="small quiet" id="bars-label">Bars</span>
+    <div class="seg" role="group" aria-labelledby="bars-label">
+      {#each [1, 2, 4, 8] as n (n)}
+        <button
+          aria-pressed={settings.curriculum.bars === n}
+          disabled={running}
+          onclick={() => p.setBars(n)}
+        >
+          {n}
+        </button>
+      {/each}
+    </div>
+  </div>
+  {#if p.base.bars.length > 1}
+    <div class="opt">
+      <span class="small quiet" id="focus-label">Practise one bar</span>
+      <div class="seg" role="group" aria-labelledby="focus-label">
+        <button aria-pressed={p.focusBar === null} disabled={running} onclick={() => p.focus(null)}>
+          All
+        </button>
+        {#each p.base.bars as _, i (i)}
+          <button aria-pressed={p.focusBar === i} disabled={running} onclick={() => p.focus(i)}>
+            {i + 1}
+          </button>
+        {/each}
+      </div>
+    </div>
+  {/if}
+  <div class="opt">
+    <span class="small quiet" id="repeat-label">Play</span>
+    <div class="seg" role="group" aria-labelledby="repeat-label">
+      {#each [1, 2, 4] as n (n)}
+        <button
+          aria-pressed={settings.curriculum.repeats === n}
+          disabled={running}
+          onclick={() => {
+            settings.curriculum.repeats = n;
+            p.reset();
+          }}
+        >
+          {n}×
+        </button>
+      {/each}
+    </div>
+  </div>
+</div>
+
+<RhythmStaff
+  ex={p.ex}
+  expanded={p.expanded}
   syllables={p.syllables}
   windowSec={p.run?.windowSec ?? 0.06}
   hits={p.hits}
@@ -136,8 +186,11 @@
   />
 {/if}
 
-{#if settings.display.showStaff}
-  <div class="section"><StaffView tex={exerciseToAlphaTex(p.ex, p.bpm)} /></div>
+{#if settings.display.showPicking}
+  <p class="small quiet legend">
+    <span class="glyph">{GLYPH.downStroke}</span> downstroke,
+    <span class="glyph">{GLYPH.upStroke}</span> upstroke
+  </p>
 {/if}
 
 <style>
@@ -175,6 +228,23 @@
   }
   .transport {
     margin: 1.5rem 0 2rem;
+  }
+  .practice {
+    gap: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .legend {
+    margin-top: -1rem;
+  }
+  .glyph {
+    font-family: 'Music Glyphs';
+    font-size: 1.4em;
+    line-height: 0;
   }
   .notice {
     padding: 0.75rem 1rem;

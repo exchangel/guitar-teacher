@@ -1,9 +1,8 @@
 import { resumeAudio } from '../../audio/context';
 import { playSequence } from '../../audio/engine';
-import { clickBuffer } from '../../audio/sounds';
+import { noteBuffer } from '../../audio/sounds';
 import type { BlockKind, PlanBlock } from '../../core/session/planner';
 import { logPractice, setKV } from '../../data/repo';
-import { settings } from '../../settings/store.svelte';
 import { go } from './router.svelte';
 
 /** The running daily session: block timers that keep going across screens. */
@@ -14,24 +13,41 @@ export const session = $state<{
   running: boolean;
   skipped: BlockKind[];
   finished: boolean;
-}>({ blocks: [], index: -1, remaining: 0, running: false, skipped: [], finished: false });
+  /** The block's time ran out; it waits for you to move on. */
+  timeUp: boolean;
+}>({
+  blocks: [],
+  index: -1,
+  remaining: 0,
+  running: false,
+  skipped: [],
+  finished: false,
+  timeUp: false,
+});
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let blockSeconds = 0;
 
 export const current = () => session.blocks[session.index] ?? null;
 
+const TITLE = document.title;
+
+/** A rising arpeggio, played twice: hard to miss over a guitar. */
 function chime(): void {
   void resumeAudio().then((c) => {
     const t = c.currentTime + 0.05;
+    const notes = [72, 76, 79, 84];
     playSequence(
-      [0, 0.18, 0.36].map((d) => ({
-        time: t + d,
-        buffer: clickBuffer('accent', 'click'),
-        gain: 0.6,
-      })),
+      [0, 1.2].flatMap((rep) =>
+        notes.map((midi, i) => ({ time: t + rep + i * 0.12, buffer: noteBuffer(midi), gain: 0.9 })),
+      ),
     );
   });
+}
+
+function setTimeUp(up: boolean): void {
+  session.timeUp = up;
+  document.title = up ? `Time's up: ${current()?.title ?? ''}` : TITLE;
 }
 
 function tick(): void {
@@ -39,9 +55,9 @@ function tick(): void {
   session.remaining = Math.max(0, session.remaining - 1);
   blockSeconds++;
   if (session.remaining === 0) {
+    session.running = false;
+    setTimeUp(true);
     chime();
-    if (settings.session.autoAdvance) next();
-    else session.running = false;
   }
 }
 
@@ -49,6 +65,7 @@ function enter(index: number): void {
   const block = current();
   if (block) void logPractice(block.kind, blockSeconds);
   blockSeconds = 0;
+  setTimeUp(false);
   session.index = index;
   const b = session.blocks[index];
   if (!b) return finish();
@@ -91,6 +108,13 @@ export function togglePause(): void {
   session.running = !session.running;
 }
 
+/** Keeps going on the current block for a few more minutes. */
+export function extend(minutes = 5): void {
+  session.remaining += minutes * 60;
+  session.running = true;
+  setTimeUp(false);
+}
+
 /** Ends the session and saves tomorrow's first item: the first skipped block. */
 export function finish(): void {
   const b = current();
@@ -100,6 +124,7 @@ export function finish(): void {
   if (timer) clearInterval(timer);
   timer = null;
   session.running = false;
+  setTimeUp(false);
   session.finished = true;
   session.index = -1;
   go('today');

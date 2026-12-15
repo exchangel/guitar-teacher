@@ -44,8 +44,8 @@ function block(kind: BlockKind, input: PlannerInput): Omit<PlanBlock, 'minutes'>
       return {
         kind,
         title: 'Warm-up',
-        detail: 'Alternate picking with the metronome, one string at a time.',
-        route: 'rhythm',
+        detail: 'Chromatic finger order with the metronome, one string at a time.',
+        route: 'warmup',
       };
     case 'rhythm': {
       const { suggested, due } = input.rhythm;
@@ -89,7 +89,7 @@ function block(kind: BlockKind, input: PlannerInput): Omit<PlanBlock, 'minutes'>
         kind,
         title: `Improvise in ${input.key}`,
         detail: 'Over a drone: aim for chord tones, repeat a short motif.',
-        route: 'ear',
+        route: 'improvise',
       };
   }
 }

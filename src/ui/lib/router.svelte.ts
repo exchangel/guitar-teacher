@@ -1,7 +1,9 @@
 export const SCREENS = [
   'today',
+  'warmup',
   'rhythm',
   'songs',
+  'improvise',
   'ear',
   'theory',
   'progress',

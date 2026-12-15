@@ -2,13 +2,15 @@
   import type { Component } from 'svelte';
   import { settings } from '../settings/store.svelte';
   import { route, type Screen } from './lib/router.svelte';
-  import { current, formatClock, next, session, togglePause } from './lib/session.svelte';
+  import { current, extend, formatClock, next, session, togglePause } from './lib/session.svelte';
 
   type Loader = () => Promise<{ default: Component }>;
   const loaders: Record<Screen, Loader> = {
     today: () => import('./screens/Today.svelte'),
+    warmup: () => import('./screens/Warmup.svelte'),
     rhythm: () => import('./screens/Rhythm.svelte'),
     songs: () => import('./screens/Songs.svelte'),
+    improvise: () => import('./screens/Improvise.svelte'),
     ear: () => import('./screens/Ear.svelte'),
     theory: () => import('./screens/Theory.svelte'),
     progress: () => import('./screens/Progress.svelte'),
@@ -20,8 +22,10 @@
 
   const practice: [Screen, string][] = [
     ['today', 'Today'],
+    ['warmup', 'Warm-up'],
     ['rhythm', 'Rhythm'],
     ['songs', 'Songs'],
+    ['improvise', 'Improvise'],
     ['ear', 'Ear'],
     ['theory', 'Theory'],
     ['progress', 'Progress'],
@@ -40,6 +44,7 @@
   });
 
   const block = $derived(session.index >= 0 ? current() : null);
+  const upNext = $derived(session.blocks[session.index + 1] ?? null);
 </script>
 
 <div class="shell">
@@ -60,20 +65,35 @@
       {/each}
     </ul>
     {#if block}
-      <div class="timer" aria-live="polite">
+      <div class="timer" class:up={session.timeUp} aria-live="polite">
         <span class="small quiet">{block.title}</span>
-        <span class="clock num">{formatClock(session.remaining)}</span>
+        <span class="clock num">
+          {session.timeUp ? "Time's up" : formatClock(session.remaining)}
+        </span>
         <div class="row small">
-          <button class="btn link" onclick={togglePause}>
-            {session.running ? 'Pause' : 'Resume'}
-          </button>
-          <button class="btn link" onclick={next}>Next block</button>
+          {#if !session.timeUp}
+            <button class="btn link" onclick={togglePause}>
+              {session.running ? 'Pause' : 'Resume'}
+            </button>
+          {/if}
+          <button class="btn link" onclick={next}>{upNext ? 'Next block' : 'Finish'}</button>
         </div>
       </div>
     {/if}
   </nav>
 
   <main>
+    {#if session.timeUp && block}
+      <div class="timeup" role="alert">
+        <p><strong>{block.title}</strong>: time's up.</p>
+        <div class="row">
+          <button class="btn primary" onclick={next}>
+            {upNext ? `Next: ${upNext.title}` : 'Finish the session'}
+          </button>
+          <button class="btn" onclick={() => extend(5)}>5 more minutes</button>
+        </div>
+      </div>
+    {/if}
     {#await load(route.screen) then mod}
       {#key route.screen}
         <mod.default />
@@ -143,6 +163,25 @@
   .clock {
     font-size: var(--t-28);
     font-weight: 700;
+  }
+  .timer.up .clock {
+    color: var(--late);
+    font-size: var(--t-20);
+  }
+  .timeup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid var(--late);
+    background: var(--surface);
+    border-radius: var(--r-ctl);
+  }
+  .timeup p {
+    margin: 0;
   }
   main {
     padding: 2rem 2.5rem 4rem;

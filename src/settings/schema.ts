@@ -63,7 +63,8 @@ export const SettingsSchema = z.object({
         unit: 'ms',
         step: 5,
       }),
-      keyboardOffsetMs: int(0, -100, 300, {
+      tapKey: text('Space', { title: 'Tap key', hidden: true }),
+      keyboardOffsetMs: int(0, -300, 300, {
         title: 'Keyboard tap offset',
         description: 'Set by keyboard calibration on the Audio setup screen.',
         unit: 'ms',
@@ -127,7 +128,6 @@ export const SettingsSchema = z.object({
       showCounting: bool(true, { title: 'Show counting row' }),
       showPicking: bool(true, { title: 'Show pick direction' }),
       groupSyllables: bool(false, { title: 'Group syllables in odd meters (ta-ka ta-ki-ta)' }),
-      showStaff: bool(false, { title: 'Show staff notation in rhythm exercises' }),
       songStaves: choice(['both', 'score', 'tab'], 'both', {
         title: 'Song notation',
         labels: { both: 'Score and tab', score: 'Score', tab: 'Tab' },
@@ -152,7 +152,8 @@ export const SettingsSchema = z.object({
       maxSdMs: int(30, 5, 80, { title: 'Clean: max spread', unit: 'ms' }),
       maxExtraRate: num(0.05, 0, 0.3, { title: 'Clean: max extra notes', step: 0.01 }),
       newRatio: num(0.5, 0, 1, { title: 'Share of new cells', step: 0.1 }),
-      bars: int(4, 2, 8, { title: 'Bars per exercise' }),
+      bars: int(4, 1, 8, { title: 'Bars per exercise' }),
+      repeats: int(1, 1, 8, { title: 'Play the exercise this many times in a row' }),
       startBpm: int(60, 30, 160, { title: 'Starting tempo', unit: 'bpm' }),
       tempoStep: int(4, 1, 20, { title: 'Tempo step', unit: 'bpm' }),
       failsBeforeStepDown: int(2, 1, 6, {
@@ -169,7 +170,6 @@ export const SettingsSchema = z.object({
         title: 'Default session',
         labels: { '30': '30 min', '60': '60 min' },
       }),
-      autoAdvance: bool(true, { title: 'Move to the next block when time is up' }),
       blocks30: blocks([3, 10, 5, 5, 7, 0]).meta({ title: '30-minute plan' }),
       blocks60: blocks([5, 20, 10, 10, 15, 0]).meta({ title: '60-minute plan' }),
     })
@@ -198,6 +198,10 @@ export const SettingsSchema = z.object({
       speedStep: int(5, 1, 20, { title: 'Speed step', unit: '%' }),
       cleanLoops: int(3, 1, 10, { title: 'Clean loops before speeding up' }),
       countIn: bool(true, { title: 'Count-in' }),
+      recordTakes: bool(true, {
+        title: 'Keep a recording of clean loops and full runs',
+        description: 'Needs the guitar input from Audio setup.',
+      }),
     })
     .prefault({})
     .meta({ title: 'Songs' }),

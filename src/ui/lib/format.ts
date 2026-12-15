@@ -22,3 +22,8 @@ export function minutes(seconds: number): string {
   const m = Math.round(seconds / 60);
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 }
+
+/** KeyboardEvent.code → what is printed on the key ("KeyJ" → "J"). */
+export function keyName(code: string): string {
+  return code.replace(/^Key|^Digit|^Numpad/, '').replace(/^Arrow/, 'Arrow ');
+}

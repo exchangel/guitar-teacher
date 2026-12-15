@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../core/util/rng';
-import { analyzeTapRun, combineRuns, heardClick, reliability } from './calibration';
+import { analyzeTapRun, combineRuns, heardClick, KEY_WINDOW, reliability } from './calibration';
 import { PitchStabilizer } from './pitch';
 
 const clicks = Array.from({ length: 16 }, (_, i) => 1 + i * 0.75);
@@ -19,6 +19,14 @@ describe('tap calibration', () => {
   it('does not pair a late reply with the following click', () => {
     const onsets = clicks.map((t) => t + 0.3);
     expect(analyzeTapRun(clicks, onsets).latencyMs).toBeCloseTo(300, 0);
+  });
+
+  it('counts key taps that land well ahead of the click', () => {
+    const taps = clicks.map((t) => t - 0.09);
+    expect(analyzeTapRun(clicks, taps).matched).toBe(0);
+    const run = analyzeTapRun(clicks, taps, KEY_WINDOW);
+    expect(run.matched).toBe(16);
+    expect(run.latencyMs).toBeCloseTo(-90, 0);
   });
 
   it('combines runs into latency and spread', () => {

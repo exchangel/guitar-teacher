@@ -17,6 +17,8 @@ export interface RunSetup {
   mode: RunMode;
   click: ClickOptions & { sound: ClickSound; volume: number };
   windowCapMs: number;
+  /** KeyboardEvent.code that counts as a tap. */
+  tapKey: string;
   /** Seconds subtracted from raw onset times (device latency or keyboard offset). */
   offsetSec: number;
   input: InputHandle | null;
@@ -88,7 +90,7 @@ export async function startRun(s: RunSetup, events: RunEvents): Promise<Run> {
   if (s.mode === 'string' && s.input) cleanups.push(s.input.onOnset((time) => record(time)));
   if (s.mode === 'tap') {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat) return;
+      if (e.code !== s.tapKey || e.repeat) return;
       e.preventDefault();
       record(perfToContextTime(e.timeStamp));
     };

@@ -8,20 +8,38 @@ export interface TapRun {
   total: number;
 }
 
+export interface TapWindow {
+  /** How far before a click an answer may land, as a share of the click interval. */
+  early: number;
+  /** How far after it. */
+  late: number;
+}
+
+/**
+ * An input's latency is always positive, so by default a click takes the first
+ * onset from just before it up to 60% of the interval after it. Key taps have
+ * no such delay and people tend to tap ahead of a click: use a centered window.
+ */
+export const AUDIO_WINDOW: TapWindow = { early: 0.07, late: 0.6 };
+export const KEY_WINDOW: TapWindow = { early: 0.45, late: 0.45 };
+
 /**
  * One tap-test run: onsets vs. scheduled click times (seconds, same clock).
  * The median offset is the system latency (plus a constant human share).
- * Latency is positive, so each click takes the first onset from just before it
- * up to 60% of the click interval after it.
  */
-export function analyzeTapRun(clicks: readonly number[], onsets: readonly number[]): TapRun {
+export function analyzeTapRun(
+  clicks: readonly number[],
+  onsets: readonly number[],
+  win: TapWindow = AUDIO_WINDOW,
+): TapRun {
   const interval = clicks.length > 1 ? clicks[1]! - clicks[0]! : 1;
-  const maxLate = Math.min(0.45, interval * 0.6);
+  const maxLate = Math.min(0.45, interval * win.late);
+  const maxEarly = interval * win.early;
   const sorted = [...onsets].sort((a, b) => a - b);
   const devs: number[] = [];
   let j = 0;
   for (const t of clicks) {
-    while (j < sorted.length && sorted[j]! < t - 0.05) j++;
+    while (j < sorted.length && sorted[j]! < t - maxEarly) j++;
     if (j < sorted.length && sorted[j]! < t + maxLate) devs.push((sorted[j++]! - t) * 1000);
   }
   const lat = median(devs);

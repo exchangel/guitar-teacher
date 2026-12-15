@@ -92,7 +92,9 @@ scored.
 R8 3/4, 6/8 and 12/8, R9 5/4, 7/8 (2+2+3 and 3+2+2) and 7/4, R10 16ths in odd meters.
 
 **Exercises:** 4 bars (2–8), half new cells and half review cells from earlier units.
-Tempo ladder from 60 bpm: +4 bpm after a clean attempt, −4 after two failures.
+Tempo ladder from 60 bpm: +4 bpm after a clean attempt, −4 after two failures, never
+below a floor (60 bpm by default; very slow tempos are hard too). A tempo set by hand
+is kept and the ladder continues from it.
 
 **Modes:** Listen (plucked-string playback with a moving cursor), Tap (keyboard),
 Single string (muted string, scored from the input).
@@ -145,15 +147,22 @@ degrees in the order {1, 5}, 3, 4, 6, 2, 7; then minor keys, then chromatic degr
 more often. A wrong answer plays the right note and the chosen one; every answer
 resolves to the tonic. Optional pause to sing the note first.
 
+After an answer the round is shown on a grand staff in the key's signature: the cadence
+with roman numerals, the wrong answer (if any) and the note heard, then the way home.
+Notes are spelled by degree (G♯ in A minor), accidentals follow the key and the bar,
+and minor keys that would need double flats are written with sharps (C♯ minor).
+
 ## Songs
 
 - Import: Guitar Pro (gp3–gp7, gpx), MusicXML, alphaTex.
-- Per song: tuning, capo, start speed; the tuning and capo can be shown on the
-  theory fretboard.
-- Sections by bar range; speed 25–150%, section loop, count-in, click, mute the
-  track you play.
+- Per song: tuning and capo. The key is estimated from how long each pitch class
+  sounds (Krumhansl–Kessler profiles), with the shapes played under a capo; tuning,
+  capo and key open on the theory fretboard.
+- Playback cursor. Drag across the score to loop whole bars and keep them as a
+  section; or enter a bar range. Speed 25–150%, count-in, click, mute the track you play.
+- Speed set by hand is kept: per section, or for the whole song.
 - Tempo ladder: N self-marked clean loops raise the section speed.
-- Full runs at a speed are saved as milestones.
+- Full runs at a speed are saved as milestones; the last one can be undone.
 
 ## Today
 
@@ -192,7 +201,8 @@ can be exported and imported.
 ## Testing
 
 - Core: bar lengths, picking, counting, generator determinism, matching, metrics,
-  clean rule, ladders, mastery, theory against tonal, SRS, planner, summaries.
+  clean rule, ladders and the tempo floor, mastery, theory against tonal, key
+  estimates, SRS, planner, summaries, ear-round spelling and accidentals.
 - Synthetic audio: plucks and clicks at known times with noise go through the
   onset detector; detection rate and timing error (< 3 ms) are asserted.
 - Notation: rests, ties, beams and triplets drawn from cells; the demo song parses.

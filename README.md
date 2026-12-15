@@ -17,15 +17,19 @@ recording. Nothing leaves the browser.
   a muted string. Exercises are written in standard rhythm notation with counting and
   pick directions; under the staff each played note shows how early or late it was.
   Practise one bar on its own, or repeat the exercise. A clean attempt raises the
-  tempo; repeated misses lower it.
-- **Songs**: import Guitar Pro, MusicXML or alphaTex files. Loop sections at a
-  reduced speed and mark each pass clean or not; enough clean passes raise the speed.
-  Each loop is recorded; clean loops and full runs are kept, the rest discarded.
+  tempo; repeated misses lower it, never below a floor (60 bpm by default). A tempo
+  you set by hand sticks, and the ladder goes on from there.
+- **Songs**: import Guitar Pro, MusicXML or alphaTex files. A cursor follows playback.
+  Drag across the score to loop bars, then keep them as a section with its own speed;
+  mark each pass clean or not, and enough clean passes raise the speed. Each loop is
+  recorded; clean loops and full runs are kept, the rest discarded. The key is
+  estimated from the notes and can be opened on the theory fretboard.
 - **Improvise**: a drone in any key with the scale on the fretboard, and a record
   button to listen back.
 - **Ear**: scale degrees in a key, heard after a cadence. Explore over a drone first,
   then quiz. Answer by clicking or by playing the note. Wrong answers replay both
-  notes; each answer resolves to the tonic.
+  notes; each answer resolves to the tonic. After each answer the round is written on
+  a grand staff: cadence, the note, and the way back to the tonic.
 - **Theory**: fretboard with scales, modes, diatonic chords and CAGED shapes, a
   circle of fifths, and two drills: find the note, and chords of a key.
 - **Progress**: charts per rhythm unit, a cells-by-tempo heatmap, ear accuracy,

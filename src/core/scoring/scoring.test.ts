@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cleanDaysAtTarget, isMastered, suggestedUnit } from '../curriculum/mastery';
 import { createRng } from '../util/rng';
 import { cleanIssues, isClean } from './clean';
-import { nextTempo } from './ladder';
+import { afterLoop, nextTempo } from './ladder';
 import { matchOnsets, matchWindow } from './match';
 import { computeMetrics } from './metrics';
 
@@ -108,5 +108,25 @@ describe('mastery', () => {
     ];
     const done = new Map([['R1', [a('d1', 100), a('d2', 100), a('d3', 100)]]]);
     expect(suggestedUnit(units, done, 3).id).toBe('R2');
+  });
+});
+
+describe('song section ladder', () => {
+  const rules = { step: 5, cleanLoops: 3, maxSpeed: 100 };
+  it('speeds up after three clean loops in a row', () => {
+    let s = { speed: 70, cleanLoops: 0, bestSpeed: 0 };
+    s = afterLoop(s, true, rules);
+    s = afterLoop(s, true, rules);
+    expect(s.speed).toBe(70);
+    s = afterLoop(s, true, rules);
+    expect(s).toEqual({ speed: 75, cleanLoops: 0, bestSpeed: 70 });
+  });
+
+  it('restarts the count on an unclean loop and stops at full speed', () => {
+    let s = { speed: 100, cleanLoops: 2, bestSpeed: 95 };
+    s = afterLoop(s, false, rules);
+    expect(s.cleanLoops).toBe(0);
+    for (let i = 0; i < 3; i++) s = afterLoop(s, true, rules);
+    expect(s).toEqual({ speed: 100, cleanLoops: 0, bestSpeed: 100 });
   });
 });

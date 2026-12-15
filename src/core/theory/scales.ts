@@ -76,3 +76,28 @@ export function intervalName(interval: string): string {
   const i = Interval.get(interval);
   return i.empty ? '' : `${i.q}${i.simple === 8 ? 1 : i.simple}`;
 }
+
+const CHROMATIC_DEGREES = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
+const CHROMATIC_INTERVALS = [
+  'P1',
+  'm2',
+  'M2',
+  'm3',
+  'M3',
+  'P4',
+  'TT',
+  'P5',
+  'm6',
+  'M6',
+  'm7',
+  'M7',
+];
+
+/** Default degree name for a distance from the root in semitones. */
+export function semitoneDegree(semis: number): string {
+  return CHROMATIC_DEGREES[((semis % 12) + 12) % 12]!;
+}
+
+export function semitoneInterval(semis: number): string {
+  return CHROMATIC_INTERVALS[((semis % 12) + 12) % 12]!;
+}

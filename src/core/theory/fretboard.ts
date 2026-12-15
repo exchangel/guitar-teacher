@@ -80,3 +80,9 @@ export function stringLabel(tuning: Tuning, string: number): string {
   const n = tuning.strings.length - string;
   return `${Note.pitchClass(tuning.strings[string] ?? '')} (${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'})`;
 }
+
+/** The known tuning with these open-string pitches (any order of listing), or null. */
+export function tuningFromMidi(midis: readonly number[]): Tuning | null {
+  const sorted = [...midis].sort((a, b) => a - b).join(',');
+  return TUNINGS.find((t) => t.strings.map((s) => Note.midi(s)).join(',') === sorted) ?? null;
+}

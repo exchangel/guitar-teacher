@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Chord, Note } from 'tonal';
 import { cagedShapes, sharedPositions, shapesInRange } from './caged';
 import { circleInfo, CIRCLE_MAJOR, CIRCLE_MINOR } from './circle';
-import { findNote, getTuning, positionAt, spell } from './fretboard';
+import { findNote, getTuning, positionAt, spell, tuningFromMidi } from './fretboard';
 import { diatonicChords, keyScale, relativeKey } from './keys';
 import { degreeLabel, degreeSemitones, scaleNotes } from './scales';
 
@@ -17,6 +17,12 @@ describe('fretboard', () => {
 
   it('finds every C on the A string up to fret 15', () => {
     expect(findNote(standard, 0, 15, 1).map((p) => p.fret)).toEqual([3, 15]);
+  });
+
+  it('recognizes a tuning from open-string pitches', () => {
+    expect(tuningFromMidi([64, 59, 55, 50, 45, 38])?.id).toBe('drop-d');
+    expect(tuningFromMidi([64, 59, 55, 50, 45, 40])?.id).toBe('standard');
+    expect(tuningFromMidi([64, 59, 55, 50, 45, 41])).toBeNull();
   });
 
   it('spells from context', () => {

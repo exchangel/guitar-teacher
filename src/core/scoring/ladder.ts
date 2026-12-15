@@ -24,3 +24,31 @@ export function nextTempo(state: LadderState, clean: boolean, rules: LadderRules
   }
   return { bpm: state.bpm, fails };
 }
+
+export interface LoopState {
+  /** Playback speed in percent. */
+  speed: number;
+  cleanLoops: number;
+  bestSpeed: number;
+}
+
+export interface LoopRules {
+  step: number;
+  cleanLoops: number;
+  maxSpeed: number;
+}
+
+/**
+ * Song sections: N clean loops in a row move the speed up one step and record
+ * the speed as passed; an unclean loop restarts the count.
+ */
+export function afterLoop(s: LoopState, clean: boolean, r: LoopRules): LoopState {
+  if (!clean) return { ...s, cleanLoops: 0 };
+  const n = s.cleanLoops + 1;
+  if (n < r.cleanLoops) return { ...s, cleanLoops: n };
+  return {
+    speed: Math.min(r.maxSpeed, s.speed + r.step),
+    cleanLoops: 0,
+    bestSpeed: Math.max(s.bestSpeed, s.speed),
+  };
+}

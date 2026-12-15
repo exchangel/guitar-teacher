@@ -70,6 +70,9 @@ export interface SrsRow {
   box: number;
 }
 
+/** Weekly check-in, a take kept from a song, or free improvising. */
+export type RecordingKind = 'weekly' | 'song' | 'improv';
+
 export interface RecordingRow {
   id?: number;
   at: string;
@@ -78,6 +81,13 @@ export interface RecordingRow {
   blob: Blob;
   mimeType: string;
   durationSec: number;
+  /** Missing on rows saved before kinds existed: those are weekly. */
+  kind?: RecordingKind;
+  songId?: number;
+  /** A section id, or 'full' for a full run. */
+  sectionId?: string;
+  /** Playback speed in percent. */
+  speed?: number;
 }
 
 export interface DeviceProfile {

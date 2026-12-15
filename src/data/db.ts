@@ -35,6 +35,8 @@ export class PracticeDb extends Dexie {
       practice: '++id, day',
       kv: 'key',
     });
+    // Song takes and improvising share the recordings table.
+    this.version(2).stores({ recordings: '++id, day, at, label, kind, songId' });
   }
 }
 

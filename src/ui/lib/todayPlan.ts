@@ -9,7 +9,7 @@ import {
 } from '../../core/session/planner';
 import { addDays, dayOf } from '../../core/util/date';
 import { db } from '../../data/db';
-import { attemptsByUnit, getKV } from '../../data/repo';
+import { attemptsByUnit, getKV, recordingsOf } from '../../data/repo';
 import { settings } from '../../settings/store.svelte';
 
 const REVIEW_AFTER_DAYS = 7;
@@ -61,7 +61,7 @@ export async function buildPlan(length: '30' | '60'): Promise<PlanBlock[]> {
 /** Sunday, or no recording in the last week. */
 export async function recordingDue(): Promise<boolean> {
   const today = dayOf();
-  const last = await db.recordings.orderBy('day').last();
+  const last = (await recordingsOf('weekly'))[0];
   return new Date().getDay() === 0 || !last || last.day <= addDays(today, -7);
 }
 

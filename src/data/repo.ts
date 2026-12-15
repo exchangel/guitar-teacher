@@ -1,7 +1,16 @@
 import type { BlockKind } from '../core/session/planner';
 import { dayOf } from '../core/util/date';
 import { db } from './db';
-import type { DeviceProfile, EarAnswer, RhythmAttempt, RhythmMode, Song, SongRun } from './models';
+import type {
+  DeviceProfile,
+  EarAnswer,
+  RecordingKind,
+  RecordingRow,
+  RhythmAttempt,
+  RhythmMode,
+  Song,
+  SongRun,
+} from './models';
 
 /** Small domain helpers so screens never talk to IndexedDB directly. */
 
@@ -77,8 +86,42 @@ export async function saveSong(song: Song): Promise<number> {
 }
 
 export async function deleteSong(id: number): Promise<void> {
-  await db.transaction('rw', db.songs, db.songRuns, async () => {
+  await db.transaction('rw', db.songs, db.songRuns, db.recordings, async () => {
     await db.songs.delete(id);
     await db.songRuns.where('songId').equals(id).delete();
+    await db.recordings.where('songId').equals(id).delete();
   });
+}
+
+export type NewRecording = Omit<RecordingRow, 'id' | 'at' | 'day'>;
+
+const LATEST_TAKES = 4;
+
+export async function addRecording(r: NewRecording): Promise<number> {
+  const now = new Date();
+  const id = (await db.recordings.add({ ...r, at: now.toISOString(), day: dayOf(now) }))!;
+  if (r.kind === 'song' && r.songId !== undefined) await pruneTakes(r.songId, r.sectionId);
+  return id;
+}
+
+/** A section keeps its first take, to hear how far it has come, and the latest few. */
+async function pruneTakes(songId: number, sectionId: string | undefined): Promise<void> {
+  const takes = (await db.recordings.where('songId').equals(songId).sortBy('at')).filter(
+    (r) => r.sectionId === sectionId,
+  );
+  const drop = takes.slice(1, Math.max(1, takes.length - LATEST_TAKES));
+  await db.recordings.bulkDelete(drop.map((r) => r.id!));
+}
+
+/** Newest first. */
+export async function recordingsOf(kind: RecordingKind, songId?: number): Promise<RecordingRow[]> {
+  const rows =
+    songId === undefined
+      ? await db.recordings.orderBy('at').toArray()
+      : await db.recordings.where('songId').equals(songId).sortBy('at');
+  return rows.filter((r) => (r.kind ?? 'weekly') === kind).reverse();
+}
+
+export async function deleteRecording(id: number): Promise<void> {
+  await db.recordings.delete(id);
 }

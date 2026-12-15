@@ -5,6 +5,7 @@
   import { TUNINGS } from '../../core/theory/fretboard';
   import SongSections from './SongSections.svelte';
   import SongSettings from './SongSettings.svelte';
+  import SongTakes from './SongTakes.svelte';
 
   let { id }: { id: number } = $props();
 
@@ -112,6 +113,8 @@
       </button>
     {/if}
   </div>
+
+  <SongTakes song={s.song} version={s.takes} />
 {/if}
 
 <div class="score-scroll" bind:this={scrollEl}>

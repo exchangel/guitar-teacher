@@ -2,8 +2,8 @@
   import { onDestroy, onMount } from 'svelte';
   import { startRecording, type Recorder } from '../../audio/recorder';
   import { dayOf } from '../../core/util/date';
-  import { db } from '../../data/db';
   import type { RecordingRow } from '../../data/models';
+  import { addRecording, deleteRecording, recordingsOf } from '../../data/repo';
   import { audioState, ensureInput } from '../lib/audioState.svelte';
   import { shortDay } from '../lib/chartScale';
 
@@ -23,7 +23,7 @@
     `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
   async function refresh() {
-    rows = await db.recordings.orderBy('at').reverse().toArray();
+    rows = await recordingsOf('weekly');
     afterId ??= rows[0]?.id ?? null;
     beforeId ??= rows.at(-1)?.id ?? null;
   }
@@ -35,11 +35,9 @@
       recording = false;
       const r = await recorder.stop();
       recorder = null;
-      const now = new Date();
-      const id = await db.recordings.add({
-        at: now.toISOString(),
-        day: dayOf(now),
-        label: label.trim() || shortDay(dayOf(now)),
+      const id = await addRecording({
+        kind: 'weekly',
+        label: label.trim() || shortDay(dayOf()),
         blob: r.blob,
         mimeType: r.mimeType,
         durationSec: r.durationSec,
@@ -59,7 +57,7 @@
 
   async function remove(r: RecordingRow) {
     if (!confirm(`Delete the recording "${r.label}"?`)) return;
-    await db.recordings.delete(r.id!);
+    await deleteRecording(r.id!);
     if (beforeId === r.id) beforeId = null;
     if (afterId === r.id) afterId = null;
     await refresh();

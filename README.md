@@ -60,8 +60,9 @@ On other systems these cost a little build speed and nothing else.
 
 1. Monitor yourself through an amp or headphones; the computer input is only for
    measuring. With a microphone, wear headphones so the click doesn't count as a note.
-2. Open **Audio setup**, pick the input and run the latency test (tap muted strings on
-   the click). Run the onset test to see if soft notes are caught.
+2. Open **Audio setup**, pick the input and run the latency test (pick one muted
+   string on each click). Then run the note detection test (one ringing note per click)
+   to see that no note is missed or counted twice.
 3. For Tap mode, run the keyboard calibration too.
 
 ## Data

@@ -35,11 +35,14 @@ its USB audio going to the computer for measurement only. The click plays from t
 computer. With a microphone, use headphones.
 
 - **Input list and level meter.**
-- **Latency test:** 4 count-in clicks, then 16 clicks; tap muted strings on each.
+- **Latency test:** 4 count-in clicks, then 16 clicks; pick one muted string
+  (downstroke) on each. A strum spreads the attack and adds jitter.
   The median offset is the system latency. Three runs; their spread shows how
   reliable the input is. `outputLatency` and `baseLatency` are logged. A constant
   human reaction offset cancels out when comparing progress over time.
-- **Onset test:** two bars of 16ths at 80 bpm; missed and extra notes are counted.
+- **Onset test:** one held, ringing note per click, 24 clicks at 100 bpm; missed
+  and extra (double-triggered) notes are counted. No subdivision to play, so
+  playing errors don't mix with detection errors.
 - **Input comparison:** latency, jitter and detection rate per input; one is the default.
 - **Keyboard calibration** for Tap mode.
 

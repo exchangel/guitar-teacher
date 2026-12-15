@@ -10,6 +10,8 @@
   let { input, onsaved }: { input: InputHandle; onsaved: () => void } = $props();
 
   const RUNS = 3;
+  const DETECT_BPM = 100;
+  const DETECT_BEATS = 24;
   let status = $state('');
   let busy = $state(false);
   let runs = $state<TapRun[]>([]);
@@ -44,7 +46,7 @@
     runs = [];
     controller = new AbortController();
     for (let i = 0; i < RUNS; i++) {
-      status = `Run ${i + 1} of ${RUNS}: after four count-in clicks, hit the muted strings on every click.`;
+      status = `Run ${i + 1} of ${RUNS}: after four count-in clicks, pick the muted A string on every click.`;
       const r = await clickRun(80, 4, 16, collect, controller.signal);
       if (!r) return finish('Stopped.');
       runs = [...runs, analyzeTapRun(r.clicks, r.onsets)];
@@ -61,16 +63,15 @@
     if (!profile) return (status = 'Calibrate latency first.');
     busy = true;
     controller = new AbortController();
-    status = 'After four count-in clicks, play steady 16ths (four per click) for two bars.';
-    const r = await clickRun(80, 4, 8, collect, controller.signal);
+    status = `After four count-in clicks, pick the held note once on each of the next ${DETECT_BEATS} clicks.`;
+    const r = await clickRun(DETECT_BPM, 4, DETECT_BEATS, collect, controller.signal);
     if (!r) return finish('Stopped.');
-    const spb = 60 / 80;
-    const expected = Array.from({ length: 32 }, (_, k) => r.start + (k * spb) / 4);
     const offset = (profile.latencyMs + profile.manualOffsetMs) / 1000;
+    // One note per click, so a wide window: only a missing or doubled note counts.
     const rel = reliability(
-      expected,
+      r.clicks,
       r.onsets.map((t) => t - offset),
-      0.045,
+      0.15,
     );
     await save({ detectionRate: rel.rate, extraRate: rel.extra / rel.expected });
     finish(
@@ -86,10 +87,18 @@
 </script>
 
 <div class="stack">
-  <p class="quiet">
-    Calibration measures the delay between a click and your note arriving back. Plug in the guitar,
-    mute the strings with your fretting hand and strike them on each click.
-  </p>
+  <dl class="quiet how">
+    <dt>Calibrate latency</dt>
+    <dd>
+      Rest your fretting-hand fingers lightly on the strings so nothing rings. On every click, pick
+      the A string once, downstroke only. One string gives a sharper attack than a strum.
+    </dd>
+    <dt>Test note detection</dt>
+    <dd>
+      Hold one note, say the 5th fret on the A string. Pick it once on every click and let it ring
+      until the next one. This checks that no note is missed or counted twice.
+    </dd>
+  </dl>
   <div class="row">
     <button class="btn primary" disabled={busy} onclick={calibrate}>Calibrate latency</button>
     <button class="btn" disabled={busy} onclick={testReliability}>Test note detection</button>
@@ -112,3 +121,17 @@
     </table>
   {/if}
 </div>
+
+<style>
+  .how {
+    margin: 0;
+    max-width: 68ch;
+  }
+  .how dt {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .how dd {
+    margin: 0 0 0.5rem;
+  }
+</style>

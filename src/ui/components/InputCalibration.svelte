@@ -1,6 +1,13 @@
 <script lang="ts">
   import { latencyInfo } from '../../audio/context';
-  import { analyzeTapRun, combineRuns, reliability, type TapRun } from '../../audio/calibration';
+  import {
+    analyzeTapRun,
+    combineRuns,
+    heardClick,
+    reliability,
+    type Reliability,
+    type TapRun,
+  } from '../../audio/calibration';
   import type { InputHandle } from '../../audio/input';
   import { db } from '../../data/db';
   import type { DeviceProfile } from '../../data/models';
@@ -55,8 +62,27 @@
     if (c.matchRate < 0.75)
       return finish('Too few hits were detected. Check the level and try again.');
     await save({ latencyMs: c.latencyMs, jitterMs: c.jitterMs, spreadMs: c.spreadMs });
-    finish(`Saved: ${Math.round(c.latencyMs)} ms latency.`);
+    finish(
+      `Saved: ${Math.round(c.latencyMs)} ms latency.` +
+        (heardClick(c.jitterMs)
+          ? ' The hits are too even for a hand: this input heard the click, not the guitar. Use headphones.'
+          : ''),
+    );
   }
+
+  function explainExtras(rel: Reliability): string {
+    const stray = rel.extra - rel.doubled;
+    let text = '';
+    if (rel.doubled)
+      text += ` ${rel.doubled} came right after a note, so one pick counted twice: raise "Minimum gap between notes" in Settings to 60–80 ms.`;
+    if (stray)
+      text += ` ${stray} came between notes: string noise, or an echo from a delay or reverb effect.`;
+    return text;
+  }
+
+  /** Runs a test and shows a failure (such as a stalled audio clock) as the status. */
+  const guarded = (test: () => Promise<unknown>) => () =>
+    test().catch((e: unknown) => finish(e instanceof Error ? e.message : String(e)));
 
   async function testReliability() {
     const profile = await db.devices.get(input.label);
@@ -75,7 +101,8 @@
     );
     await save({ detectionRate: rel.rate, extraRate: rel.extra / rel.expected });
     finish(
-      `Detected ${rel.detected} of ${rel.expected}, missed ${rel.missed}, extra ${rel.extra}.`,
+      `Detected ${rel.detected} of ${rel.expected}, missed ${rel.missed}, extra ${rel.extra}.` +
+        explainExtras(rel),
     );
   }
 
@@ -100,8 +127,12 @@
     </dd>
   </dl>
   <div class="row">
-    <button class="btn primary" disabled={busy} onclick={calibrate}>Calibrate latency</button>
-    <button class="btn" disabled={busy} onclick={testReliability}>Test note detection</button>
+    <button class="btn primary" disabled={busy} onclick={guarded(calibrate)}>
+      Calibrate latency
+    </button>
+    <button class="btn" disabled={busy} onclick={guarded(testReliability)}>
+      Test note detection
+    </button>
     {#if busy}<button class="btn" onclick={() => controller?.abort()}>Stop</button>{/if}
   </div>
   {#if status}<p aria-live="polite">{status}</p>{/if}

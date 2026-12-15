@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../core/util/rng';
-import { analyzeTapRun, combineRuns, reliability } from './calibration';
+import { analyzeTapRun, combineRuns, heardClick, reliability } from './calibration';
 import { PitchStabilizer } from './pitch';
 
 const clicks = Array.from({ length: 16 }, (_, i) => 1 + i * 0.75);
@@ -34,7 +34,17 @@ describe('tap calibration', () => {
 
   it('reliability counts missed and extra', () => {
     const r = reliability([0, 0.1, 0.2, 0.3], [0.001, 0.2, 0.25, 0.301], 0.03);
-    expect(r).toMatchObject({ detected: 3, missed: 1, extra: 1 });
+    expect(r).toMatchObject({ detected: 3, missed: 1, extra: 1, doubled: 1 });
+  });
+
+  it('tells a doubled pick from a stray note', () => {
+    const r = reliability([0, 0.6, 1.2], [0, 0.05, 0.6, 0.95, 1.2], 0.15);
+    expect(r).toMatchObject({ detected: 3, extra: 2, doubled: 1 });
+  });
+
+  it('flags a run too tight for a hand', () => {
+    expect(heardClick(1)).toBe(true);
+    expect(heardClick(12)).toBe(false);
   });
 });
 

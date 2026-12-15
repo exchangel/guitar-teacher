@@ -53,13 +53,25 @@ export function combineRuns(runs: readonly TapRun[]): Calibration {
   };
 }
 
+/**
+ * A hand can't hit within ±3 ms of a click, so a tighter run means the input
+ * heard the click itself (a microphone near the speakers), not the guitar.
+ */
+export function heardClick(jitterMs: number): boolean {
+  return jitterMs > 0 && jitterMs < 3;
+}
+
 export interface Reliability {
   expected: number;
   detected: number;
   missed: number;
   extra: number;
+  /** Extras that came right after a detected note: one pick counted twice. */
+  doubled: number;
   rate: number;
 }
+
+const DOUBLE_GAP = 0.12;
 
 /** Onset reliability: expected notes vs. latency-corrected onsets. */
 export function reliability(
@@ -68,11 +80,17 @@ export function reliability(
   window: number,
 ): Reliability {
   const m = matchOnsets(expected, correctedOnsets, window);
+  const sorted = [...correctedOnsets].sort((a, b) => a - b);
+  const hits = m.pairs.map((p) => sorted[p.onset]!);
+  const doubled = m.extra.filter((i) =>
+    hits.some((h) => sorted[i]! > h && sorted[i]! - h <= DOUBLE_GAP),
+  ).length;
   return {
     expected: expected.length,
     detected: m.pairs.length,
     missed: m.missed.length,
     extra: m.extra.length,
+    doubled,
     rate: expected.length ? m.pairs.length / expected.length : 0,
   };
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { listInputs, type InputDevice } from '../../audio/input';
+  import { heardClick } from '../../audio/calibration';
+  import { listInputs, realInputId, type InputDevice } from '../../audio/input';
   import { db } from '../../data/db';
   import type { DeviceProfile } from '../../data/models';
   import { settings } from '../../settings/store.svelte';
@@ -17,6 +18,8 @@
     try {
       devices = await listInputs();
       listError = '';
+      const id = await realInputId(settings.audio.inputDeviceId);
+      if (id !== settings.audio.inputDeviceId) await choose(id);
     } catch {
       listError = 'The browser did not allow access to audio inputs.';
     }
@@ -43,7 +46,7 @@
 
   const best = $derived(
     [...profiles]
-      .filter((p) => p.detectionRate !== null)
+      .filter((p) => p.detectionRate !== null && !heardClick(p.jitterMs))
       .sort((a, b) => b.detectionRate! - a.detectionRate! || a.jitterMs - b.jitterMs)[0],
   );
 
@@ -55,9 +58,10 @@
 
 <h1>Audio setup</h1>
 <p class="quiet intro">
-  Monitor yourself through the amp or headphones; the computer input is only for measuring. Keep the
-  metronome on the computer speakers. With a microphone, use headphones so the click doesn't count
-  as a note.
+  Monitor yourself through the amp or headphones; the computer input is only for measuring. Play the
+  click through wired speakers, headphones or your interface, not Bluetooth: Bluetooth adds a long
+  delay that shifts each time it reconnects. Calibrate again after changing the output. With a
+  microphone, use headphones so the click doesn't count as a note.
 </p>
 
 <section class="section stack">
@@ -112,7 +116,10 @@
       <tbody>
         {#each profiles as p (p.id)}
           <tr>
-            <td>{p.id}{p === best ? ' (most reliable)' : ''}</td>
+            <td>
+              {p.id}{p === best ? ' (most reliable)' : ''}
+              {#if heardClick(p.jitterMs)}<br /><span class="small bad">Heard the click</span>{/if}
+            </td>
             <td>{Math.round(p.latencyMs)} ms</td>
             <td>±{Math.round(p.jitterMs)} ms</td>
             <td>{Math.round(p.spreadMs)} ms</td>

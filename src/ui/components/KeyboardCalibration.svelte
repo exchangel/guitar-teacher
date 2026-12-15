@@ -20,7 +20,10 @@
   async function run() {
     busy = true;
     status = 'After four count-in clicks, tap Space on every click.';
-    const r = await clickRun(80, 4, 16, collect);
+    const r = await clickRun(80, 4, 16, collect).catch((e: Error) => {
+      status = e.message;
+      return null;
+    });
     busy = false;
     if (!r) return;
     const t = analyzeTapRun(r.clicks, r.onsets);

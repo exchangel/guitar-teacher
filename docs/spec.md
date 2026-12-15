@@ -44,6 +44,10 @@ computer. With a microphone, use headphones.
   and extra (double-triggered) notes are counted. No subdivision to play, so
   playing errors don't mix with detection errors.
 - **Input comparison:** latency, jitter and detection rate per input; one is the default.
+  Chrome's "default" and "communications" aliases are hidden, since they follow the
+  system choice. A run with under 3 ms jitter is flagged: the input heard the click.
+- **Output:** wired speakers, headphones or the interface. Bluetooth adds a long delay
+  that changes on reconnect; recalibrate after any output change.
 - **Keyboard calibration** for Tap mode.
 
 **Onset detection:** spectral flux with an adaptive threshold, a refractory period

@@ -7,17 +7,36 @@ export interface InputDevice {
   label: string;
 }
 
-/** Lists audio inputs. Asks for permission first so labels are available. */
-export async function listInputs(): Promise<InputDevice[]> {
+/**
+ * Chrome adds "default" and "communications" entries that follow whatever the
+ * system picks, so a calibration saved on them can end up on another device.
+ */
+const ALIASES = new Set(['default', 'communications']);
+
+async function audioInputs(): Promise<MediaDeviceInfo[]> {
   let devices = await navigator.mediaDevices.enumerateDevices();
   if (devices.some((d) => d.kind === 'audioinput' && !d.label)) {
     const s = await navigator.mediaDevices.getUserMedia({ audio: true });
     s.getTracks().forEach((t) => t.stop());
     devices = await navigator.mediaDevices.enumerateDevices();
   }
-  return devices
-    .filter((d) => d.kind === 'audioinput')
+  return devices.filter((d) => d.kind === 'audioinput');
+}
+
+/** Lists real audio inputs. Asks for permission first so labels are available. */
+export async function listInputs(): Promise<InputDevice[]> {
+  return (await audioInputs())
+    .filter((d) => !ALIASES.has(d.deviceId))
     .map((d) => ({ id: d.deviceId, label: d.label || 'Unnamed input' }));
+}
+
+/** Maps an alias id to the device it currently stands for ('' if none). */
+export async function realInputId(id: string): Promise<string> {
+  if (!ALIASES.has(id)) return id;
+  const inputs = await audioInputs();
+  const alias = inputs.find((d) => d.deviceId === id);
+  const real = inputs.find((d) => !ALIASES.has(d.deviceId) && d.groupId === alias?.groupId);
+  return real?.deviceId ?? '';
 }
 
 export interface InputHandle {

@@ -15,9 +15,14 @@ export type Collector = (record: (time: number) => void) => () => void;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const STALLED =
+  'The audio stopped mid-run, usually because the output device changed or a Bluetooth ' +
+  'speaker dropped out. Run it again; if it keeps happening, reload the page.';
+
 /**
  * Plays `countIn` + `beats` clicks and collects onset times through `collect`.
- * Raw times are returned: no latency correction.
+ * Raw times are returned: no latency correction. Resolves null when aborted,
+ * rejects when the audio clock stalls.
  */
 export async function clickRun(
   bpm: number,
@@ -44,10 +49,14 @@ export async function clickRun(
   const stopCollect = collect((t) => onsets.push(t));
   const playback = playSequence(sounds);
   const end = start + beats * spb + 0.6;
+  // If the audio clock stops (the output device went away), give up instead of waiting forever.
+  const deadline = performance.now() + (end - ctx.currentTime) * 1000 + 3000;
   while (ctx.currentTime < end) {
-    if (signal?.aborted) {
+    const stalled = performance.now() > deadline;
+    if (signal?.aborted || stalled) {
       playback.stop();
       stopCollect();
+      if (stalled) throw new Error(STALLED);
       return null;
     }
     await wait(50);

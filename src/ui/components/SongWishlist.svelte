@@ -7,7 +7,7 @@
   }
 
   // A personal list kept out of the repository; absent in a fresh clone.
-  const files = import.meta.glob<WishedSong[]>('/content/songs/wishlist.json', {
+  const files = import.meta.glob<WishedSong[]>('../../../content/songs/wishlist.json', {
     eager: true,
     import: 'default',
   });

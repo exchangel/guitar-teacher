@@ -7,6 +7,7 @@ import {
   type PlanBlock,
   type SongSectionRef,
 } from '../../core/session/planner';
+import { weeklyRecordingDue } from '../../core/session/recordingDue';
 import { addDays, dayOf } from '../../core/util/date';
 import { db } from '../../data/db';
 import { attemptsByUnit, getKV, recordingsOf } from '../../data/repo';
@@ -58,11 +59,8 @@ export async function buildPlan(length: '30' | '60'): Promise<PlanBlock[]> {
   });
 }
 
-/** Sunday, or no recording in the last week. */
 export async function recordingDue(): Promise<boolean> {
-  const today = dayOf();
-  const last = (await recordingsOf('weekly'))[0];
-  return new Date().getDay() === 0 || !last || last.day <= addDays(today, -7);
+  return weeklyRecordingDue(dayOf(), (await recordingsOf('weekly'))[0]?.day ?? null);
 }
 
 export async function minutesThisWeek(): Promise<number> {

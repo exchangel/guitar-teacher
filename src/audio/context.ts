@@ -13,6 +13,20 @@ export async function resumeAudio(): Promise<AudioContext> {
 }
 
 /**
+ * Browsers keep audio blocked until the first key or click. Starting it right then
+ * also lets anything already waiting for audio, such as the guitar input, go on.
+ */
+export function unlockAudioOnFirstGesture(): void {
+  const unlock = () => {
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
+    void resumeAudio();
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
+}
+
+/**
  * Converts a performance.now()-based timestamp (e.g. KeyboardEvent.timeStamp)
  * to AudioContext time as heard at the speakers, via getOutputTimestamp().
  */

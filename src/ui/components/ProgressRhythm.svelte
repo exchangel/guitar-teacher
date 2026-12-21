@@ -27,7 +27,7 @@
     {cleanDays}
     {cleanDays === 1 ? 'day' : 'days'} in this period ({settings.curriculum.masteryDays} needed to master).
   {:else}
-    No clean attempt yet. Target: {unit.targetBpm} bpm.
+    No clean attempt in this period. Target: {unit.targetBpm} bpm.
   {/if}
 </p>
 

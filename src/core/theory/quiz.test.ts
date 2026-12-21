@@ -27,6 +27,8 @@ describe('chord quiz', () => {
       expect(new Set(q.options).size).toBe(4);
       expect(q.options).toContain(q.answer);
       for (const o of q.options) expect(all.has(o)).toBe(true);
+      const asked = q.key.find((c) => c.roman === q.degree)!;
+      expect([asked.roman, asked.symbol]).toContain(q.answer);
     }
   });
 

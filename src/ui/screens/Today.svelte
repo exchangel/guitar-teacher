@@ -2,7 +2,9 @@
   import type { PlanBlock } from '../../core/session/planner';
   import { settings } from '../../settings/store.svelte';
   import { buildPlan, minutesThisWeek, recordingDue } from '../lib/todayPlan';
-  import { finish, later, session, skip, startSession } from '../lib/session.svelte';
+  import { go } from '../lib/router.svelte';
+  import { useMainAction } from '../lib/mainAction';
+  import { current, finish, later, session, skip, startSession } from '../lib/session.svelte';
 
   let length = $state<'30' | '60'>(settings.session.length);
   let plan = $state<PlanBlock[]>([]);
@@ -18,6 +20,14 @@
   });
 
   const active = $derived(session.index >= 0);
+  // Space starts the day; during a session it returns to the running block.
+  useMainAction({
+    run: () => {
+      const b = current();
+      if (b) go(b.route);
+      else if (plan.length) startSession(plan);
+    },
+  });
   const blocks = $derived(active ? session.blocks : plan);
   const total = $derived(blocks.reduce((a, b) => a + b.minutes, 0));
   const date = new Date().toLocaleDateString('en-GB', {
@@ -29,7 +39,11 @@
 
 <header class="head">
   <h1>{date}</h1>
-  <p class="quiet">{weekMinutes} minutes practiced in the last seven days.</p>
+  <p class="quiet">
+    {weekMinutes
+      ? `${weekMinutes} minutes practiced in the last seven days.`
+      : 'No practice in the last seven days yet.'}
+  </p>
 </header>
 
 {#if showRecording}
@@ -70,7 +84,7 @@
       <button class="btn" onclick={finish}>End session</button>
     {:else}
       <button class="btn primary start" onclick={() => startSession(plan)} disabled={!plan.length}>
-        Start {total}-minute session
+        Start {total}-minute session <kbd>Space</kbd>
       </button>
     {/if}
   </div>

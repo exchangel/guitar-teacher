@@ -3,10 +3,12 @@
   import { rhythmUnits } from '../../core/curriculum/content';
   import { getMeter } from '../../core/rhythm/meter';
   import { settings } from '../../settings/store.svelte';
+  import NextIn from '../components/NextIn.svelte';
   import RhythmResults from '../components/RhythmResults.svelte';
   import RhythmStaff from '../components/RhythmStaff.svelte';
   import { audioState } from '../lib/audioState.svelte';
   import { keyName } from '../lib/format';
+  import { useMainAction } from '../lib/mainAction';
   import { GLYPH } from '../lib/musicFont';
   import { go, route } from '../lib/router.svelte';
   import { RhythmPractice } from '../lib/rhythmPractice.svelte';
@@ -27,20 +29,24 @@
   ];
   const hint = $derived(
     p.mode === 'tap'
-      ? `Tap ${keyName(settings.audio.tapKey)} on each note.`
+      ? `Tap ${keyName(settings.audio.tapKey)} on each note, Esc stops`
       : p.mode === 'string'
-        ? 'Play muted notes on one string.'
-        : 'Count along.',
+        ? 'Play muted notes on one string'
+        : 'Count along',
   );
 
+  useMainAction({
+    run: () => needsInput || void p.toggle(),
+    stop: () => p.stop(),
+    // In Tap mode a click could be a slip while tapping, so it only starts.
+    anywhere: () => !needsInput && !(running && p.mode === 'tap'),
+    owns: (code) => p.mode === 'tap' && code === settings.audio.tapKey && (running || p.settling),
+  });
+
   function onKey(e: KeyboardEvent) {
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      void p.toggle();
-    } else if (e.key === 'Escape') p.stop();
-    else if (running) return;
-    else if (e.key === 'n' || e.key === 'N') p.newExercise();
+    if (e.target instanceof Element && e.target.closest('input, select')) return;
+    if (running || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'n' || e.key === 'N') p.newExercise();
     else if (e.key === 'ArrowRight') p.nudgeBpm(e.shiftKey ? 5 : 1);
     else if (e.key === 'ArrowLeft') p.nudgeBpm(e.shiftKey ? -5 : -1);
   }
@@ -171,10 +177,32 @@
     {running ? 'Stop' : 'Start'}
   </button>
   <button class="btn" onclick={() => p.newExercise()} disabled={running}>New exercise</button>
-  <span class="quiet small">
-    Enter starts and stops. {hint} N for a new exercise, arrows change tempo.
-  </span>
+  <label><input type="checkbox" bind:checked={settings.flow.keepGoing} /> Keep going</label>
+  <NextIn
+    countdown={p.countdown}
+    what={p.result?.fresh ? 'Clean twice: a new exercise' : 'Next attempt'}
+  />
 </div>
+<p class="keys">
+  <span><kbd>Space</kbd> or a click anywhere starts</span>
+  <span>{hint}</span>
+  <span><kbd>N</kbd> new exercise</span>
+  <span><kbd>←</kbd> <kbd>→</kbd> tempo</span>
+  {#if settings.display.showPicking}
+    <span>
+      <span class="glyph">{GLYPH.downStroke}</span> down
+      <span class="glyph">{GLYPH.upStroke}</span> up
+    </span>
+  {/if}
+</p>
+
+{#if p.uncounted}
+  <p class="notice">
+    {p.uncounted === 'no-notes'
+      ? "No notes were heard, so this attempt wasn't counted."
+      : "Notes were heard, but none near the beat, so this attempt wasn't counted."}
+  </p>
+{/if}
 
 {#if p.result}
   <RhythmResults
@@ -184,13 +212,6 @@
     nextBpm={p.result.next}
     scored
   />
-{/if}
-
-{#if settings.display.showPicking}
-  <p class="small quiet legend">
-    <span class="glyph">{GLYPH.downStroke}</span> downstroke,
-    <span class="glyph">{GLYPH.upStroke}</span> upstroke
-  </p>
 {/if}
 
 <style>
@@ -227,7 +248,7 @@
     margin-left: auto;
   }
   .transport {
-    margin: 1.5rem 0 2rem;
+    margin: 1.5rem 0 0.75rem;
   }
   .practice {
     gap: 1.25rem;
@@ -238,8 +259,8 @@
     align-items: center;
     gap: 0.5rem;
   }
-  .legend {
-    margin-top: -1rem;
+  .keys {
+    margin-bottom: 2rem;
   }
   .glyph {
     font-family: 'Music Glyphs';

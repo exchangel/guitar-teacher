@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { RecordingRow, Song } from '../../data/models';
   import { recordingsOf } from '../../data/repo';
-  import { settings } from '../../settings/store.svelte';
-  import { audioState } from '../lib/audioState.svelte';
   import TakeList from './TakeList.svelte';
 
   let { song, version }: { song: Song; version: number } = $props();
@@ -15,28 +13,23 @@
   });
 
   const describe = (r: RecordingRow) => {
+    const id = r.sectionId ?? '';
     const name =
-      r.sectionId === 'full'
+      id === 'full'
         ? 'Full song'
-        : (song.sections.find((s) => s.id === r.sectionId)?.name ?? 'Removed section');
-    return `${name} at ${r.speed ?? 100}%`;
+        : id.startsWith('bars:')
+          ? `Bars ${id.slice(5).replace('-', '–')}`
+          : (song.sections.find((s) => s.id === id)?.name ?? 'Removed section');
+    return `${name} at ${r.speed ?? 100}%${r.clean ? ', clean' : ''}`;
   };
 </script>
 
 <section class="takes">
   <h2>Takes</h2>
-  {#if !settings.songs.recordTakes}
-    <p class="quiet small">Keeping takes is off in Settings.</p>
-  {:else if !audioState.input}
-    <p class="quiet small">
-      Takes need the guitar input. <a href="#/audio">Set up audio</a> to keep them.
-    </p>
-  {:else}
-    <p class="quiet small">
-      A loop you mark clean (C) and a full run are kept. Each section keeps its first take and the
-      latest four, so you can hear how far it has come.
-    </p>
-  {/if}
+  <p class="quiet small">
+    Every pass is recorded while the song plays. Kept for each section: the first take, the fastest
+    clean one and the latest four.
+  </p>
   {#if rows.length}<TakeList {rows} {describe} onchange={load} />{/if}
 </section>
 

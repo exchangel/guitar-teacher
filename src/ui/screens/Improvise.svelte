@@ -5,24 +5,24 @@
   import { startDrone } from '../../audio/sounds';
   import { getTuning } from '../../core/theory/fretboard';
   import type { RecordingRow } from '../../data/models';
-  import { addRecording, getKV, logPractice, recordingsOf } from '../../data/repo';
+  import { addRecording, getKV, recordingsOf } from '../../data/repo';
   import { settings } from '../../settings/store.svelte';
   import Fretboard from '../components/Fretboard.svelte';
   import TakeList from '../components/TakeList.svelte';
   import { audioState, ensureInput } from '../lib/audioState.svelte';
   import { TONICS, tonicMidi } from '../lib/earSound';
   import { prettyNote } from '../lib/format';
+  import { useMainAction } from '../lib/mainAction';
   import { scaleMarks } from '../lib/theoryMarks';
 
   let tonic = $state('C');
   let mode = $state<'major' | 'minor'>('major');
   let full = $state(false);
-  let stopDrone = $state<(() => void) | null>(null);
-  let recorder = $state<Recorder | null>(null);
+  let stopDrone = $state.raw<(() => void) | null>(null);
+  let recorder = $state.raw<Recorder | null>(null);
   let elapsed = $state(0);
   let rows = $state.raw<RecordingRow[]>([]);
   let tick: ReturnType<typeof setInterval> | undefined;
-  const opened = Date.now();
 
   const key = $derived(`${prettyNote(tonic)} ${mode}`);
   const scaleId = $derived(full ? mode : `${mode}-pent`);
@@ -63,14 +63,19 @@
     stopDrone = startDrone(tonicMidi(tonic));
   }
 
+  async function saveRecording() {
+    clearInterval(tick);
+    const rec = recorder;
+    recorder = null;
+    if (!rec) return;
+    const label = `Improvising in ${key}`;
+    await addRecording({ kind: 'improv', label, ...(await rec.stop()) });
+  }
+
   async function toggleRecording() {
     if (recorder) {
-      clearInterval(tick);
-      const r = await recorder.stop();
-      recorder = null;
-      await addRecording({ kind: 'improv', label: `Improvising in ${key}`, ...r });
-      await load();
-      return;
+      await saveRecording();
+      return load();
     }
     const input = await ensureInput().catch(() => null);
     if (!input) return;
@@ -80,18 +85,26 @@
     tick = setInterval(() => (elapsed = (Date.now() - started) / 1000), 250);
   }
 
+  useMainAction({ run: () => void toggleDrone(), anywhere: () => true });
+
+  function onKey(e: KeyboardEvent) {
+    if (e.target instanceof Element && e.target.closest('input, select')) return;
+    if (e.key === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey) void toggleRecording();
+  }
+
+  // Leaving the screen keeps what was recorded.
   onDestroy(() => {
     stopDrone?.();
-    clearInterval(tick);
-    void recorder?.stop();
-    void logPractice('improvise', (Date.now() - opened) / 1000);
+    void saveRecording();
   });
 </script>
 
+<svelte:window onkeydown={onKey} />
+
 <h1>Improvise</h1>
 <p class="quiet intro">
-  Play over the drone. Aim for the root and the other chord tones on strong beats, and repeat a
-  short idea before changing it. Record, then listen back.
+  Aim for the root and the other chord tones on strong beats. Repeat a short idea before you change
+  it.
 </p>
 
 <div class="row controls">
@@ -128,11 +141,13 @@
         : 'Record'}
     </button>
     {#if audioState.error}<span class="bad small">{audioState.error}</span>{/if}
+    <p class="keys">
+      <span><kbd>Space</kbd> or a click anywhere: drone</span>
+      <span><kbd>R</kbd> record</span>
+    </p>
   </div>
   {#if rows.length}
     <TakeList {rows} describe={(r) => r.label} onchange={load} />
-  {:else}
-    <p class="quiet small">Your recordings will be listed here.</p>
   {/if}
 </section>
 

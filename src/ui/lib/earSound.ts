@@ -6,6 +6,8 @@ import type { KeyMode } from '../../core/theory/keys';
 
 export const TONICS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const BASE = 48; // C3
+/** Seconds from one cadence chord to the next. */
+export const CHORD_GAP = 0.75;
 
 export function tonicMidi(tonic: string): number {
   return BASE + Math.max(0, TONICS.indexOf(tonic));
@@ -17,9 +19,11 @@ let current: Playback | null = null;
 async function play(groups: number[][], gap: number): Promise<void> {
   current?.stop();
   const ctx = await resumeAudio();
+  // Build the sounds before reading the time, or the first chord could start late.
+  const buffers = groups.map((g) => g.map((midi) => noteBuffer(midi)));
   const t0 = ctx.currentTime + 0.08;
-  const sounds: Sound[] = groups.flatMap((g, i) =>
-    g.map((midi, j) => ({ time: t0 + i * gap + j * 0.018, buffer: noteBuffer(midi), gain: 0.5 })),
+  const sounds: Sound[] = buffers.flatMap((g, i) =>
+    g.map((buffer, j) => ({ time: t0 + i * gap + j * 0.018, buffer, gain: 0.5 })),
   );
   current = playSequence(sounds);
   await current.finished;
@@ -34,7 +38,7 @@ export function playCadence(tonic: string, mode: KeyMode, kind: 'I-IV-V-I' | 'I-
   const root = tonicMidi(tonic) + 12;
   return play(
     cadenceChords(mode, kind).map((c) => c.map((s) => root + s)),
-    0.75,
+    CHORD_GAP,
   );
 }
 

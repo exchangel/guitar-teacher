@@ -1,0 +1,83 @@
+{
+  "exercises": [
+    {
+      "id": "one-per-fret",
+      "title": "One finger per fret",
+      "trains": "Even pressure and timing in all four fingers. Always first, because it is the easiest on cold hands.",
+      "tip": "Press just behind the fret, only as hard as the note needs.",
+      "bars": [
+        "6.a 6.b 6.c 6.d 5.a 5.b 5.c 5.d",
+        "4.a 4.b 4.c 4.d 3.a 3.b 3.c 3.d",
+        "2.a 2.b 2.c 2.d 1.a 1.b 1.c 1.d",
+        "1.d 1.c 1.b 1.a 2.d 2.c 2.b 2.a",
+        "3.d 3.c 3.b 3.a 4.d 4.c 4.b 4.a",
+        "5.d 5.c 5.b 5.a 6.d 6.c 6.b 6.a"
+      ]
+    },
+    {
+      "id": "spider",
+      "title": "Two-string spider",
+      "trains": "Fingers that move on different strings at once, as they do in chord changes.",
+      "tip": "Leave each finger down until it has to move.",
+      "bars": [
+        "6.1 5.2 6.3 5.4 5.1 4.2 5.3 4.4",
+        "4.1 3.2 4.3 3.4 3.1 2.2 3.3 2.4",
+        "2.1 1.2 2.3 1.4 3.1 2.2 3.3 2.4",
+        "4.1 3.2 4.3 3.4 5.1 4.2 5.3 4.4"
+      ]
+    },
+    {
+      "id": "pentatonic",
+      "title": "Minor pentatonic box",
+      "trains": "The shape most rock and blues solos start from, with strict alternate picking.",
+      "tip": "Keep the pick moving down, up, down, up, also when you change strings.",
+      "root": "6.1",
+      "scale": "minor pentatonic",
+      "bars": [
+        "6.1 6.4 5.1 5.3 4.1 4.3 3.1 3.3",
+        "2.1 2.4 1.1 1.4 1.4 1.1 2.4 2.1",
+        "3.3 3.1 4.3 4.1 5.3 5.1 6.4 6.1"
+      ]
+    },
+    {
+      "id": "slurs",
+      "title": "Hammer-ons and pull-offs",
+      "trains": "Fretting-hand strength. Slurred notes sound without the pick.",
+      "tip": "Make the slurred note as loud as the picked one. Pull slightly downward, not straight off.",
+      "bars": [
+        "3.1 3.h2 3.1 3.h2 3.1 3.h3 3.1 3.h3",
+        "3.1 3.h4 3.1 3.h4 3.2 3.h4 3.2 3.h4",
+        "3.2 3.p1 3.2 3.p1 3.3 3.p1 3.3 3.p1",
+        "3.4 3.p1 3.4 3.p1 3.4 3.p2 3.4 3.p2"
+      ]
+    },
+    {
+      "id": "arpeggios",
+      "title": "Broken open chords",
+      "trains": "String crossing with the pick and chord changes, straight from song accompaniment.",
+      "tip": "Put the whole chord down on beat 1 and let the notes ring into each other.",
+      "open": true,
+      "bars": [
+        "5.0 4.2 3.2 2.1 1.0 2.1 3.2 4.2",
+        "5.3 4.2 3.0 2.1 1.0 2.1 3.0 4.2",
+        "6.3 4.0 3.0 2.0 1.3 2.0 3.0 4.0",
+        "6.0 5.2 4.2 3.0 2.0 3.0 4.2 5.2"
+      ],
+      "chords": ["Am", "C", "G", "Em"]
+    },
+    {
+      "id": "major-scale",
+      "title": "Major scale in one position",
+      "trains": "The scale melodies and the ear exercises are built on.",
+      "tip": "Say the scale steps as you go: 1 2 3 4 5 6 7 1.",
+      "root": "6.2",
+      "scale": "major",
+      "bars": [
+        "6.2 6.4 5.1 5.2 5.4 4.1 4.3 4.4",
+        "3.1 3.3 3.4 2.2 2.4 1.1 1.2 1.4",
+        "1.4 1.2 1.1 2.4 2.2 3.4 3.3 3.1",
+        "4.4 4.3 4.1 5.4 5.2 5.1 6.4 6.2"
+      ]
+    }
+  ]
+}

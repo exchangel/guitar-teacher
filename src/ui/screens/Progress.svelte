@@ -1,14 +1,19 @@
 <script lang="ts">
   import { rhythmUnits } from '../../core/curriculum/content';
-  import { accuracyByDegree, minutesByArea, weeklyMinutes } from '../../core/session/progress';
+  import {
+    accuracyByDegree,
+    accuracyByItem,
+    minutesByArea,
+    weeklyMinutes,
+  } from '../../core/session/progress';
   import { addDays, dayOf, weekStart } from '../../core/util/date';
-  import type { RhythmMode } from '../../data/models';
+  import type { RhythmAttempt, RhythmMode } from '../../data/models';
   import ColumnChart from '../components/charts/ColumnChart.svelte';
   import MeterList from '../components/charts/MeterList.svelte';
   import ProgressRhythm from '../components/ProgressRhythm.svelte';
   import Recordings from '../components/Recordings.svelte';
   import { shortDay } from '../lib/chartScale';
-  import { minutes, percent, prettyDegree } from '../lib/format';
+  import { minutes, percent, prettyDegree, prettyNote } from '../lib/format';
   import {
     exportWeeklySummary,
     loadProgress,
@@ -27,7 +32,7 @@
   };
 
   let range = $state<Range>('90');
-  let mode = $state<RhythmMode>('string');
+  let chosenMode = $state<RhythmMode | null>(null);
   let unitId = $state<string | null>(null);
   let table = $state(false);
   let data = $state.raw<ProgressData | null>(null);
@@ -40,17 +45,31 @@
   const practiced = $derived(
     rhythmUnits.filter((u) => data?.attempts.some((a) => a.unitId === u.id)),
   );
-  /** Default to the unit practiced most recently. */
-  const unit = $derived(
-    unitId ??
-      data?.attempts.reduce((a, b) => (b.at > a.at ? b : a), data.attempts[0]!)?.unitId ??
-      'R1',
+  /** Opens on what was practiced last, so the first look is never an empty chart. */
+  const latest = (xs: RhythmAttempt[]) =>
+    xs.reduce<RhythmAttempt | null>((a, b) => (a && a.at > b.at ? a : b), null);
+  const unit = $derived(unitId ?? latest(data?.attempts ?? [])?.unitId ?? 'R1');
+  const mode = $derived(
+    chosenMode ?? latest(data?.attempts.filter((a) => a.unitId === unit) ?? [])?.mode ?? 'string',
   );
   const attempts = $derived(
     data?.attempts.filter((a) => a.unitId === unit && a.mode === mode) ?? [],
   );
   const otherMode = $derived(
     data?.attempts.filter((a) => a.unitId === unit && a.mode !== mode).length ?? 0,
+  );
+  const drills = $derived(
+    (
+      [
+        ['note', 'Find the note'],
+        ['chord', 'Chords of a key'],
+      ] as const
+    )
+      .map(([id, title]) => ({
+        title,
+        items: accuracyByItem((data?.theory ?? []).filter((a) => a.drill === id)),
+      }))
+      .filter((d) => d.items.length),
   );
   const ear = $derived(accuracyByDegree(data?.ear ?? []));
   const weeks = $derived(weeklyMinutes(data?.practice ?? [], today));
@@ -78,10 +97,10 @@
     {/each}
   </select>
   <div class="seg" role="group" aria-label="Input">
-    <button aria-pressed={mode === 'string'} onclick={() => (mode = 'string')}>
-      Single string
+    <button aria-pressed={mode === 'string'} onclick={() => (chosenMode = 'string')}>
+      Guitar
     </button>
-    <button aria-pressed={mode === 'tap'} onclick={() => (mode = 'tap')}>Tap</button>
+    <button aria-pressed={mode === 'tap'} onclick={() => (chosenMode = 'tap')}>Tap</button>
   </div>
   <label><input type="checkbox" bind:checked={table} /> Show as tables</label>
 </div>
@@ -92,7 +111,7 @@
     <ProgressRhythm {attempts} unitId={unit} {table} />
   {:else}
     <p class="quiet">
-      No {mode === 'string' ? 'single-string' : 'tap'} attempts for {unit} in this period.
+      No {mode === 'string' ? 'guitar' : 'tap'} attempts for {unit} in this period.
       {#if otherMode}Switch the input above to see the {otherMode} others.{/if}
       <a href="#/rhythm/{unit}">Practice {unit}</a>
     </p>
@@ -115,6 +134,28 @@
   {:else}
     <p class="quiet">No ear answers in this period.</p>
   {/if}
+</section>
+
+<section class="section">
+  <h2>Theory</h2>
+  {#each drills as d (d.title)}
+    <h3>{d.title}</h3>
+    <MeterList
+      title="{d.title}: right answers, weakest first"
+      {table}
+      rows={d.items.map((x) => ({
+        label: prettyNote(x.item),
+        value: x.accuracy,
+        text:
+          x.seconds === null
+            ? percent(x.accuracy)
+            : `${percent(x.accuracy)}, ${x.seconds.toFixed(1)} s`,
+        detail: `${x.n} answers`,
+      }))}
+    />
+  {:else}
+    <p class="quiet">No drill answers in this period.</p>
+  {/each}
 </section>
 
 <section class="section">

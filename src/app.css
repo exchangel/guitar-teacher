@@ -93,6 +93,21 @@ p {
 .quiet {
   color: var(--ink-2);
 }
+kbd {
+  padding: 0.05em 0.4em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.8em;
+  opacity: 0.75;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: var(--t-14);
+  color: var(--ink-2);
+}
 .small {
   font-size: var(--t-14);
 }
@@ -198,6 +213,13 @@ input[type='checkbox'] {
   accent-color: var(--ink);
   width: 1.05em;
   height: 1.05em;
+  margin: 0;
+}
+
+label:has(> input[type='checkbox']) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
 }
 
 .row {

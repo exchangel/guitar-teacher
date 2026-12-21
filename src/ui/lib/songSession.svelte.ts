@@ -1,19 +1,11 @@
 import { afterLoop } from '../../core/scoring/ladder';
 import { dayOf } from '../../core/util/date';
 import type { Section, Song } from '../../data/models';
-import {
-  addRecording,
-  addSongRun,
-  deleteRecording,
-  deleteSongRun,
-  getSong,
-  saveSong,
-} from '../../data/repo';
+import { addSongRun, deleteSongRun, getSong, saveSong } from '../../data/repo';
 import { clampBars } from '../../notation/bars';
 import { ScoreView, type ScoreInfo } from '../../notation/player';
 import { settings } from '../../settings/store.svelte';
-import { audioState, ensureInput } from './audioState.svelte';
-import { TakeCapture } from './takes';
+import { TakeRecorder, type TakeInfo } from './takes.svelte';
 
 export const isTexFile = (name: string) => /\.(alphatex|atex|tex)$/i.test(name);
 
@@ -33,19 +25,29 @@ export class SongSession {
   /** Bars picked on the score (1-based), looping until cleared. */
   selected = $state<{ start: number; end: number } | null>(null);
   /** The last full run, until it is undone or another is marked. */
-  lastRun = $state<{ speed: number; runId: number; takeId: number | null } | null>(null);
+  lastRun = $state<{ speed: number; runId: number } | null>(null);
   loopsHeard = $state(0);
   error = $state('');
-  /** Bumped when a take is saved, so the list reloads. */
-  takes = $state(0);
 
   private view: ScoreView | null = null;
-  private readonly capture = new TakeCapture(() =>
-    settings.songs.recordTakes ? (audioState.input?.stream ?? null) : null,
-  );
+  private closed = false;
+  readonly takes = new TakeRecorder(() => this.takeInfo());
 
   get section(): Section | null {
     return this.song?.sections.find((s) => s.id === this.looping) ?? null;
+  }
+
+  /** What a take started now would hold. */
+  private takeInfo(): TakeInfo | null {
+    const song = this.song;
+    if (!song) return null;
+    const base = { songId: song.id!, title: song.title, speed: this.speed };
+    const s = this.section;
+    if (s) return { ...base, sectionId: s.id, name: s.name };
+    const b = this.selected;
+    if (b)
+      return { ...base, sectionId: `bars:${b.start}-${b.end}`, name: `Bars ${b.start}–${b.end}` };
+    return { ...base, sectionId: 'full', name: 'Full song' };
   }
 
   async open(id: number, el: HTMLElement, scroll: HTMLElement): Promise<void> {
@@ -53,12 +55,14 @@ export class SongSession {
     if (!song) return void (this.error = 'This song is no longer in the library.');
     this.song = song;
     this.speed = song.defaultSpeed;
-    if (settings.songs.recordTakes) void ensureInput().catch(() => {});
+    this.takes.prepare();
     const view = await ScoreView.create(el, {
       player: true,
       staves: settings.display.songStaves,
       scrollElement: scroll,
     });
+    // The screen can be left while the score engine is still loading.
+    if (this.closed) return view.destroy();
     this.view = view;
     view.onLoaded((info) => (this.info = info));
     view.onReady(() => {
@@ -67,13 +71,13 @@ export class SongSession {
     });
     view.onState((p) => {
       this.playing = p;
-      if (p) this.capture.start();
-      else this.capture.cut();
+      if (p) this.takes.play();
+      else this.takes.stop();
     });
     view.onBarsSelected((start, end) => this.selectBars(start, end));
-    view.onLoop(() => {
+    view.onPassEnd(() => {
       this.loopsHeard++;
-      this.capture.loop();
+      this.takes.pass();
     });
     const bytes = new Uint8Array(await song.file.arrayBuffer());
     if (isTexFile(song.fileName)) view.tex(new TextDecoder().decode(bytes));
@@ -81,7 +85,8 @@ export class SongSession {
   }
 
   close(): void {
-    this.capture.dispose();
+    this.closed = true;
+    this.takes.stop();
     this.view?.destroy();
     this.view = null;
   }
@@ -173,8 +178,7 @@ export class SongSession {
       sections: song.sections.map((x) => (x.id === s.id ? section : x)),
     });
     await addSongRun({ songId: song.id!, sectionId: s.id, speed: s.speed, clean });
-    if (clean) await this.keepTake(s.id, s.name, s.speed);
-    else await this.capture.take();
+    await this.takes.mark(clean);
     if (next.speed !== this.speed) {
       this.speed = next.speed;
       this.apply();
@@ -187,12 +191,11 @@ export class SongSession {
     const speed = this.speed;
     await this.update({ ...song, milestones: [...song.milestones, { day: dayOf(), speed }] });
     const runId = await addSongRun({ songId: song.id!, sectionId: 'full', speed, clean: true });
-    if (this.playing) this.capture.loop();
-    const takeId = await this.keepTake('full', 'Full song', speed);
-    this.lastRun = { speed, runId, takeId };
+    await this.takes.mark(true);
+    this.lastRun = { speed, runId };
   }
 
-  /** Takes back the last full run: its milestone, its log entry and its take. */
+  /** Takes back the last full run: its milestone, its log entry and the mark on its take. */
   async undoFullRun(): Promise<void> {
     const run = this.lastRun;
     const song = this.song;
@@ -203,29 +206,7 @@ export class SongSession {
       await this.update({ ...song, milestones: song.milestones.filter((_, j) => j !== i) });
     }
     await deleteSongRun(run.runId);
-    if (run.takeId !== null) {
-      await deleteRecording(run.takeId);
-      this.takes++;
-    }
-  }
-
-  /** Saves the last finished take, if there is one, and returns its id. */
-  private async keepTake(sectionId: string, name: string, speed: number): Promise<number | null> {
-    const take = await this.capture.take();
-    const song = this.song;
-    if (!take || !song) return null;
-    const id = await addRecording({
-      kind: 'song',
-      songId: song.id!,
-      sectionId,
-      speed,
-      label: `${song.title}: ${name}`,
-      blob: take.blob,
-      mimeType: take.mimeType,
-      durationSec: take.durationSec,
-    });
-    this.takes++;
-    return id;
+    await this.takes.mark(undefined);
   }
 
   /** Adds a section and returns its id. Bars picked on the score become it, at the current speed. */

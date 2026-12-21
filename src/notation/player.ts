@@ -102,13 +102,9 @@ export class ScoreView {
     });
   }
 
-  /** Fires each time playback jumps back to the start of the loop. */
-  onLoop(cb: () => void): void {
-    let last = 0;
-    this.api.playerPositionChanged.on((e) => {
-      if (!e.isSeek && e.currentTick + 960 < last) cb();
-      last = e.currentTick;
-    });
+  /** Fires at the end of the song and at the end of every loop. */
+  onPassEnd(cb: () => void): void {
+    this.api.playerFinished.on(cb);
   }
 
   showTrack(index: number): void {

@@ -29,22 +29,20 @@
   }
   onMount(refresh);
 
+  async function save(): Promise<number | null> {
+    clearInterval(tick);
+    recording = false;
+    const rec = recorder;
+    recorder = null;
+    if (!rec) return null;
+    const name = label.trim() || shortDay(dayOf());
+    return addRecording({ kind: 'weekly', label: name, ...(await rec.stop()) });
+  }
+
   async function toggle() {
-    if (recording && recorder) {
-      clearInterval(tick);
-      recording = false;
-      const r = await recorder.stop();
-      recorder = null;
-      const id = await addRecording({
-        kind: 'weekly',
-        label: label.trim() || shortDay(dayOf()),
-        blob: r.blob,
-        mimeType: r.mimeType,
-        durationSec: r.durationSec,
-      });
-      afterId = id ?? null;
-      await refresh();
-      return;
+    if (recorder) {
+      afterId = await save();
+      return refresh();
     }
     const input = await ensureInput().catch(() => null);
     if (!input) return;
@@ -64,8 +62,7 @@
   }
 
   onDestroy(() => {
-    clearInterval(tick);
-    void recorder?.stop();
+    void save(); // leaving the screen keeps what was recorded
     for (const u of Object.values(urls)) URL.revokeObjectURL(u);
   });
 </script>

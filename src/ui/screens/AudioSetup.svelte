@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { heardClick } from '../../audio/calibration';
   import { listInputs, realInputId, type InputDevice } from '../../audio/input';
   import { db } from '../../data/db';
@@ -50,18 +51,19 @@
       .sort((a, b) => b.detectionRate! - a.detectionRate! || a.jitterMs - b.jitterMs)[0],
   );
 
-  $effect(() => {
-    void refresh();
-    void ensureInput().catch(() => {});
+  // Opening the input first means one permission question; Firefox names the inputs
+  // only while one of them is open.
+  onMount(async () => {
+    await ensureInput().catch(() => {});
+    await refresh();
   });
 </script>
 
 <h1>Audio setup</h1>
 <p class="quiet intro">
-  Monitor yourself through the amp or headphones; the computer input is only for measuring. Play the
-  click through wired speakers, headphones or your interface, not Bluetooth: Bluetooth adds a long
-  delay that shifts each time it reconnects. Calibrate again after changing the output. With a
-  microphone, use headphones so the click doesn't count as a note.
+  Hear yourself through the amp or headphones; the computer only measures. Use wired speakers or
+  headphones for the click, because Bluetooth adds a delay that keeps changing. With a microphone,
+  wear headphones so the click doesn't count as a note.
 </p>
 
 <section class="section stack">
@@ -85,6 +87,8 @@
     <p class="small">Listening to {audioState.input.label}</p>
     <LevelMeter level={audioState.level} />
     <p class="small quiet">Aim for -30 to -10 dBFS when you pick hard.</p>
+  {:else if !audioState.error}
+    <p class="quiet">Press any key or click the page to open the input.</p>
   {/if}
 </section>
 

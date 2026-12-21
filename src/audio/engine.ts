@@ -10,6 +10,11 @@ export interface Playback {
   finished: Promise<void>;
 }
 
+let playing = 0;
+
+/** Whether any sequence is sounding. */
+export const soundsPlaying = () => playing > 0;
+
 /**
  * Plays a sequence of sounds through a private gain node using lookahead scheduling.
  * Stopping silences everything already scheduled.
@@ -23,6 +28,8 @@ export function playSequence(sounds: Iterable<Sound>, volume = 1): Playback {
   let lastEnd = 0;
   let resolve!: () => void;
   const finished = new Promise<void>((r) => (resolve = r));
+  playing++;
+  void finished.then(() => playing--);
   const la = new Lookahead(sounds[Symbol.iterator](), (s) => {
     const src = playAt(s, bus);
     started.add(src);

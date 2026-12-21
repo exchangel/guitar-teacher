@@ -1,25 +1,34 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { logPractice } from '../../data/repo';
   import { SongSession } from '../lib/songSession.svelte';
   import { TUNINGS } from '../../core/theory/fretboard';
   import { shapeKey } from '../../core/theory/keyFinder';
   import { prettyNote } from '../lib/format';
+  import { useMainAction } from '../lib/mainAction';
+  import { touchPractice } from '../lib/practiceClock';
   import SongSections from './SongSections.svelte';
   import SongSettings from './SongSettings.svelte';
   import SongTakes from './SongTakes.svelte';
+  import TakeStatus from './TakeStatus.svelte';
 
   let { id }: { id: number } = $props();
 
   const s = new SongSession();
-  const opened = Date.now();
   let scoreEl: HTMLDivElement;
   let scrollEl: HTMLDivElement;
 
   onMount(() => void s.open(id, scoreEl, scrollEl));
-  onDestroy(() => {
-    s.close();
-    void logPractice('song', (Date.now() - opened) / 1000);
+  onDestroy(() => s.close());
+  useMainAction({
+    run: () => s.ready && s.playPause(),
+    stop: () => s.stop(),
+    anywhere: () => s.ready,
+  });
+  // The score engine makes its own sound, so the practice clock has to be told.
+  $effect(() => {
+    if (!s.playing) return;
+    const id = setInterval(touchPractice, 5000);
+    return () => clearInterval(id);
   });
 
   const best = $derived(s.song?.milestones.reduce((m, x) => Math.max(m, x.speed), 0) ?? 0);
@@ -38,11 +47,9 @@
 
   function onKey(e: KeyboardEvent) {
     const t = e.target;
-    if (t instanceof HTMLInputElement || t instanceof HTMLSelectElement) return;
-    if (e.key === ' ') {
-      e.preventDefault();
-      s.playPause();
-    } else if (e.key === 'c' && s.looping) void s.markLoop(true);
+    if (t instanceof Element && t.closest('input:not([type=range], [type=checkbox]), select'))
+      return;
+    if (e.key === 'c' && s.looping) void s.markLoop(true);
     else if (e.key === 'x' && s.looping) void s.markLoop(false);
   }
 </script>
@@ -107,6 +114,7 @@
   <label>
     <input type="checkbox" bind:checked={s.muted} onchange={() => s.apply()} /> Mute this track
   </label>
+  <TakeStatus takes={s.takes} />
 </div>
 
 {#if s.song}
@@ -129,13 +137,13 @@
     {/if}
   </div>
 
-  <SongTakes song={s.song} version={s.takes} />
+  <SongTakes song={s.song} version={s.takes.version} />
 {/if}
 
 <p class="quiet small hint">
-  Drag across the score from one note to another to loop those bars. A click moves the playhead.
+  <kbd>Space</kbd> plays and pauses. Drag across the score to loop those bars; a click moves the playhead.
 </p>
-<div class="score-scroll" bind:this={scrollEl}>
+<div class="score-scroll" data-own-clicks bind:this={scrollEl}>
   <div class="score" bind:this={scoreEl}></div>
 </div>
 

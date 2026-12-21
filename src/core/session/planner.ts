@@ -44,7 +44,7 @@ function block(kind: BlockKind, input: PlannerInput): Omit<PlanBlock, 'minutes'>
       return {
         kind,
         title: 'Warm-up',
-        detail: 'Chromatic finger order with the metronome, one string at a time.',
+        detail: 'Four short exercises on the click.',
         route: 'warmup',
       };
     case 'rhythm': {

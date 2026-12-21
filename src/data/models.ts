@@ -64,6 +64,18 @@ export interface EarAnswer {
   correct: boolean;
 }
 
+/** An answer in a theory drill. */
+export interface TheoryAnswer {
+  id?: number;
+  at: string;
+  day: string;
+  drill: 'note' | 'chord';
+  /** The note asked for, or the chord's degree as a roman numeral. */
+  item: string;
+  correct: boolean;
+  seconds: number;
+}
+
 export interface SrsRow {
   /** `${mode}:${degree}` */
   id: string;
@@ -84,10 +96,12 @@ export interface RecordingRow {
   /** Missing on rows saved before kinds existed: those are weekly. */
   kind?: RecordingKind;
   songId?: number;
-  /** A section id, or 'full' for a full run. */
+  /** A section id, 'full' for the whole song, or `bars:3-6` for bars picked on the score. */
   sectionId?: string;
   /** Playback speed in percent. */
   speed?: number;
+  /** Song takes: how the player marked the pass. */
+  clean?: boolean;
 }
 
 export interface DeviceProfile {

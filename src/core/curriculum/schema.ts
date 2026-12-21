@@ -42,6 +42,26 @@ export const EarStageSchema = z.object({
 
 export const EarContentSchema = z.object({ stages: z.array(EarStageSchema).min(1) });
 
+export const WarmupExerciseSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  /** What it is good for. */
+  trains: z.string(),
+  tip: z.string(),
+  /** One 4/4 bar of 8ths per entry; see `warmupNotes` for the notation. */
+  bars: z.array(z.string()).min(1),
+  /** Written in plain frets, so it does not move with the start fret. */
+  open: z.boolean().default(false),
+  /** Chord names, one per bar. */
+  chords: z.array(z.string()).optional(),
+  /** Tab token of the scale's root, and the scale's name. */
+  root: z.string().optional(),
+  scale: z.string().optional(),
+});
+
+export const WarmupContentSchema = z.object({ exercises: z.array(WarmupExerciseSchema).min(1) });
+
+export type WarmupExercise = z.infer<typeof WarmupExerciseSchema>;
 export type RhythmUnit = z.infer<typeof RhythmUnitSchema>;
 export type RhythmContent = z.infer<typeof RhythmContentSchema>;
 export type TheoryUnit = z.infer<typeof TheoryUnitSchema>;

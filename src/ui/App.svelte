@@ -1,8 +1,12 @@
 <script lang="ts">
   import type { Component } from 'svelte';
+  import { unlockAudioOnFirstGesture } from '../audio/context';
   import { settings } from '../settings/store.svelte';
+  import TimeUp from './components/TimeUp.svelte';
+  import { listenForMainAction } from './lib/mainAction';
+  import { runPracticeClock } from './lib/practiceClock';
   import { route, type Screen } from './lib/router.svelte';
-  import { current, extend, formatClock, next, session, togglePause } from './lib/session.svelte';
+  import { current, formatClock, next, session, togglePause } from './lib/session.svelte';
 
   type Loader = () => Promise<{ default: Component }>;
   const loaders: Record<Screen, Loader> = {
@@ -43,6 +47,10 @@
     document.documentElement.dataset.theme = t === 'system' ? (systemDark ? 'dark' : 'light') : t;
   });
 
+  unlockAudioOnFirstGesture();
+  $effect(listenForMainAction);
+  $effect(runPracticeClock);
+
   const block = $derived(session.index >= 0 ? current() : null);
   const upNext = $derived(session.blocks[session.index + 1] ?? null);
 </script>
@@ -65,17 +73,15 @@
       {/each}
     </ul>
     {#if block}
-      <div class="timer" class:up={session.timeUp} aria-live="polite">
+      <div class="timer" class:up={session.timeUp}>
         <span class="small quiet">{block.title}</span>
         <span class="clock num">
-          {session.timeUp ? "Time's up" : formatClock(session.remaining)}
+          {formatClock(session.remaining)}
         </span>
         <div class="row small">
-          {#if !session.timeUp}
-            <button class="btn link" onclick={togglePause}>
-              {session.running ? 'Pause' : 'Resume'}
-            </button>
-          {/if}
+          <button class="btn link" disabled={session.timeUp} onclick={togglePause}>
+            {session.running || session.timeUp ? 'Pause' : 'Resume'}
+          </button>
           <button class="btn link" onclick={next}>{upNext ? 'Next block' : 'Finish'}</button>
         </div>
       </div>
@@ -83,17 +89,6 @@
   </nav>
 
   <main>
-    {#if session.timeUp && block}
-      <div class="timeup" role="alert">
-        <p><strong>{block.title}</strong>: time's up.</p>
-        <div class="row">
-          <button class="btn primary" onclick={next}>
-            {upNext ? `Next: ${upNext.title}` : 'Finish the session'}
-          </button>
-          <button class="btn" onclick={() => extend(5)}>5 more minutes</button>
-        </div>
-      </div>
-    {/if}
     {#await load(route.screen) then mod}
       {#key route.screen}
         <mod.default />
@@ -102,12 +97,13 @@
       <p class="bad">This screen failed to load: {err.message}</p>
     {/await}
   </main>
+  <TimeUp />
 </div>
 
 <style>
   .shell {
     display: grid;
-    grid-template-columns: 11rem 1fr;
+    grid-template-columns: 11rem minmax(0, 1fr);
     min-height: 100vh;
   }
   nav {
@@ -166,22 +162,6 @@
   }
   .timer.up .clock {
     color: var(--late);
-    font-size: var(--t-20);
-  }
-  .timeup {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-    padding: 0.85rem 1.1rem;
-    margin-bottom: 1.5rem;
-    border-left: 4px solid var(--late);
-    background: var(--surface);
-    border-radius: var(--r-ctl);
-  }
-  .timeup p {
-    margin: 0;
   }
   main {
     padding: 2rem 2.5rem 4rem;
@@ -190,7 +170,7 @@
   }
   @media (max-width: 720px) {
     .shell {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     nav {
       position: static;

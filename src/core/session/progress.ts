@@ -1,7 +1,7 @@
 import type { Metrics } from '../scoring/metrics';
 import { degreeSemitones } from '../theory/scales';
 import { addDays, weekStart } from '../util/date';
-import { round } from '../util/stats';
+import { median, round } from '../util/stats';
 
 export interface AttemptLike {
   day: string;
@@ -129,6 +129,24 @@ export function minutesByArea(
     .map(([area, m]) => ({ area, minutes: Math.round(m) }))
     .filter((x) => x.minutes > 0)
     .sort((a, b) => b.minutes - a.minutes);
+}
+
+/** Drill answers per note or chord degree, weakest first. */
+export function accuracyByItem(
+  answers: readonly { item: string; correct: boolean; seconds: number }[],
+): { item: string; accuracy: number; n: number; seconds: number | null }[] {
+  return [...new Set(answers.map((a) => a.item))]
+    .map((item) => {
+      const xs = answers.filter((a) => a.item === item);
+      const right = xs.filter((a) => a.correct);
+      return {
+        item,
+        accuracy: round(right.length / xs.length, 2),
+        n: xs.length,
+        seconds: right.length ? round(median(right.map((a) => a.seconds)), 1) : null,
+      };
+    })
+    .sort((a, b) => a.accuracy - b.accuracy || (b.seconds ?? 0) - (a.seconds ?? 0));
 }
 
 /** Ear answers per degree, in scale order. */

@@ -1,139 +1,156 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy } from 'svelte';
   import { Note } from 'tonal';
-  import { audioContext } from '../../audio/context';
-  import { startMetronome, type Metronome } from '../../audio/metronome';
+  import { warmupExercises } from '../../core/curriculum/content';
+  import { scaleName } from '../../core/session/warmup';
   import { getTuning } from '../../core/theory/fretboard';
-  import { patternForDay, warmupNotes, WARMUP_PATTERNS } from '../../core/session/warmup';
-  import { dayOf } from '../../core/util/date';
-  import { getKV, logPractice, setKV } from '../../data/repo';
   import { settings } from '../../settings/store.svelte';
   import TabStaff from '../components/TabStaff.svelte';
+  import { prettyNote } from '../lib/format';
+  import { useMainAction } from '../lib/mainAction';
+  import { WarmupRun } from '../lib/warmupRun.svelte';
 
-  const STARTS = [1, 5, 7, 9];
-  let bpm = $state(60);
-  let startFret = $state(5);
-  let perBeat = $state(2);
-  let pattern = $state(patternForDay(dayOf()));
-  let metro = $state<Metronome | null>(null);
-  let current = $state<number | null>(null);
-  let startedAt = 0;
-
+  const STARTS = [1, 3, 5, 7, 9];
   const strings = getTuning('standard').strings.map((s) => Note.pitchClass(s));
-  const notes = $derived(warmupNotes(pattern, startFret));
+  const w = new WarmupRun();
+  void w.init();
+  onDestroy(() => w.stop());
+  useMainAction({ run: () => void w.toggle(), stop: () => w.stop(), anywhere: () => true });
 
-  onMount(async () => {
-    bpm = await getKV('warmupBpm', 60);
-    startFret = await getKV('warmupFret', 5);
-  });
-
-  async function toggle() {
-    if (metro) return stop();
-    const m = await startMetronome(bpm, 4, settings.metronome.sound, settings.metronome.volume);
-    metro = m;
-    startedAt = Date.now();
-    // One bar of clicks first, then the cursor walks the tab.
-    const first = m.start + 4 * m.spb;
-    const step = m.spb / perBeat;
-    const follow = () => {
-      if (metro !== m) return;
-      const i = Math.floor((audioContext().currentTime - first) / step);
-      current = i < 0 ? null : i % notes.length;
-      requestAnimationFrame(follow);
-    };
-    requestAnimationFrame(follow);
-  }
-
-  function stop() {
-    metro?.stop();
-    metro = null;
-    current = null;
-    void logPractice('warmup', (Date.now() - startedAt) / 1000);
-  }
-
-  async function nudge(d: number) {
-    bpm = Math.min(200, Math.max(30, bpm + d));
-    await setKV('warmupBpm', bpm);
-    if (metro) {
-      stop();
-      await toggle();
-    }
-  }
-
-  function anotherPattern() {
-    const i = WARMUP_PATTERNS.indexOf(pattern);
-    pattern = WARMUP_PATTERNS[(i + 1) % WARMUP_PATTERNS.length]!;
-  }
+  const extra = warmupExercises.filter((e) => !w.today.includes(e));
+  const position = $derived(w.today.indexOf(w.shown));
+  const scale = $derived(scaleName(w.shown, w.startFret));
 
   function onKey(e: KeyboardEvent) {
-    if (e.target instanceof HTMLSelectElement) return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      void toggle();
-    } else if (e.key === 'ArrowRight') void nudge(e.shiftKey ? 5 : 1);
-    else if (e.key === 'ArrowLeft') void nudge(e.shiftKey ? -5 : -1);
+    if (e.target instanceof Element && e.target.closest('input, select')) return;
+    if (e.key === 'ArrowRight') w.nudge(e.shiftKey ? 5 : 1);
+    else if (e.key === 'ArrowLeft') w.nudge(e.shiftKey ? -5 : -1);
   }
-
-  onDestroy(() => metro && stop());
 </script>
 
 <svelte:window onkeydown={onKey} />
 
-<h1>Warm-up</h1>
-<p class="quiet intro">
-  One finger per fret, one string at a time: up from the low E, then back down. Alternate down and
-  up strokes. Today's finger order is
-  <strong class="num">{[...pattern].join(' ')}</strong>; a new one comes each day.
-</p>
+<header class="row head">
+  <h1>Warm-up</h1>
+  <span class="quiet">
+    Four exercises, {settings.session.warmupSeconds} seconds each. They follow one another by themselves.
+  </span>
+</header>
+
+<ol class="routine">
+  {#each w.today as ex, i (ex.id)}
+    <li>
+      <button
+        aria-pressed={w.shown === ex}
+        class:done={w.finished || (w.running && i < position)}
+        onclick={() => w.select(ex)}
+      >
+        <span class="n num">{i + 1}</span>{ex.title}
+      </button>
+    </li>
+  {/each}
+</ol>
 
 <div class="row controls">
+  <button class="btn primary start" onclick={() => w.toggle()}>
+    {w.running ? 'Stop' : 'Start'} <kbd>Space</kbd>
+  </button>
   <div class="tempo">
-    <span class="bpm num">{bpm}</span><span class="quiet">bpm</span>
-    <button class="btn" aria-label="Slower" onclick={() => nudge(-2)}>−</button>
-    <button class="btn" aria-label="Faster" onclick={() => nudge(2)}>+</button>
+    <span class="bpm num">{w.bpm}</span><span class="quiet">bpm</span>
+    <button class="btn" aria-label="Slower" onclick={() => w.nudge(-2)}>−</button>
+    <button class="btn" aria-label="Faster" onclick={() => w.nudge(2)}>+</button>
   </div>
-  <label class="row">
+  <label class="row" class:off={w.shown.open}>
     Start at fret
     <select
-      value={startFret}
-      disabled={!!metro}
-      onchange={(e) => {
-        startFret = Number(e.currentTarget.value);
-        void setKV('warmupFret', startFret);
-      }}
+      value={w.startFret}
+      disabled={w.shown.open}
+      onchange={(e) => w.setFret(Number(e.currentTarget.value))}
     >
       {#each STARTS as f (f)}<option value={f}>{f}</option>{/each}
     </select>
   </label>
-  <div class="seg" role="group" aria-label="Notes per click">
-    <button aria-pressed={perBeat === 2} disabled={!!metro} onclick={() => (perBeat = 2)}>
-      2 per click
-    </button>
-    <button aria-pressed={perBeat === 4} disabled={!!metro} onclick={() => (perBeat = 4)}>
-      4 per click
-    </button>
-  </div>
+  <label>
+    <input
+      type="checkbox"
+      checked={settings.flow.guideNotes}
+      onchange={(e) => w.setGuide(e.currentTarget.checked)}
+    />
+    Play the notes too
+  </label>
+  <p class="status num" aria-live="polite">
+    {#if w.leadIn}<strong>Starts in {w.leadIn}</strong>
+    {:else if w.finished}<strong class="ok">Warm-up done</strong>{/if}
+  </p>
 </div>
 
-<TabStaff {notes} {strings} {perBeat} {current} />
+<section class="exercise">
+  <h2>
+    {w.shown.title}
+    {#if scale}<span class="quiet">{prettyNote(scale)}</span>{/if}
+  </h2>
+  <p>{w.shown.trains}</p>
+  <p class="quiet">{w.shown.tip}</p>
+</section>
 
-<div class="row transport">
-  <button class="btn primary" onclick={toggle}>{metro ? 'Stop' : 'Start'}</button>
-  <button class="btn" disabled={!!metro} onclick={anotherPattern}>Another finger order</button>
-  <span class="quiet small">
-    Enter starts and stops, arrows change tempo. One bar of clicks first.
-  </span>
-</div>
+<TabStaff notes={w.notes} {strings} current={w.note} />
+
+<p class="keys">
+  <span>Two notes per click: on the number and on the +</span>
+  <span>A click anywhere starts and stops too</span>
+  <span><kbd>←</kbd> <kbd>→</kbd> tempo</span>
+</p>
+
+<p class="more small">
+  <span class="quiet">Not in today's four:</span>
+  {#each extra as ex (ex.id)}
+    <button class="btn link" aria-pressed={w.shown === ex} onclick={() => w.select(ex)}>
+      {ex.title}
+    </button>
+  {/each}
+</p>
 
 <style>
-  .intro {
-    max-width: 62ch;
-    margin: 0.5rem 0 1.5rem;
+  .head {
+    align-items: baseline;
+  }
+  .routine {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    margin: 1rem 0 1.25rem;
+    padding: 0;
+  }
+  .routine button {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-ctl);
+    background: var(--surface);
+    text-align: left;
+    cursor: pointer;
+  }
+  .routine button[aria-pressed='true'] {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+    font-weight: 650;
+  }
+  .routine .done .n {
+    color: var(--clean);
+  }
+  .n {
+    color: var(--ink-2);
   }
   .controls {
     gap: 2rem;
-    margin-bottom: 1.25rem;
-    align-items: center;
+  }
+  .off {
+    opacity: 0.5;
   }
   .tempo {
     display: flex;
@@ -141,11 +158,35 @@
     gap: 0.5rem;
   }
   .bpm {
+    min-width: 2ch;
     font-size: var(--t-44);
     font-weight: 700;
     line-height: 1;
   }
-  .transport {
-    margin-top: 1.25rem;
+  .exercise {
+    margin: 1.25rem 0 0.75rem;
+    max-width: 68ch;
+  }
+  .exercise h2 .quiet {
+    margin-left: 0.5rem;
+    font-weight: 400;
+  }
+  .start {
+    min-width: 8.5rem;
+    justify-content: center;
+  }
+  .keys {
+    margin-top: 1rem;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 1.5rem;
+  }
+  @media (max-width: 760px) {
+    .routine {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

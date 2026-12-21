@@ -1,29 +1,26 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { trackPitch } from '../../audio/pitch';
   import { startDrone } from '../../audio/sounds';
   import { earStages } from '../../core/curriculum/content';
-  import { degreeForChroma } from '../../core/ear/degrees';
+  import { degreeFeel, degreeForChroma } from '../../core/ear/degrees';
   import { earScore } from '../../core/ear/notation';
   import { degreeSemitones } from '../../core/theory/scales';
-  import { logPractice } from '../../data/repo';
   import { settings } from '../../settings/store.svelte';
+  import AnswerByGuitar from '../components/AnswerByGuitar.svelte';
+  import EarIntro from '../components/EarIntro.svelte';
+  import EarRound from '../components/EarRound.svelte';
   import EarStaff from '../components/EarStaff.svelte';
-  import { audioState, ensureInput } from '../lib/audioState.svelte';
-  import { playCadence, stopEarSound, tonicMidi } from '../lib/earSound';
+  import NextIn from '../components/NextIn.svelte';
+  import { playCadence, tonicMidi } from '../lib/earSound';
   import { EarTrainer } from '../lib/earTrainer.svelte';
   import { percent, prettyDegree, prettyNote } from '../lib/format';
+  import { useMainAction } from '../lib/mainAction';
+  import { listenForAnswers } from '../lib/pitchAnswers.svelte';
 
   const t = new EarTrainer();
-  const opened = Date.now();
-  let view = $state<'explore' | 'quiz'>('explore');
-  let droneStop = $state<(() => void) | null>(null);
-  let byGuitar = $state(false);
-  let stopPitch: (() => void) | null = null;
-
-  $effect(() => {
-    void t.init();
-  });
+  void t.init();
+  let view = $state<'quiz' | 'explore'>('quiz');
+  let droneStop = $state.raw<(() => void) | null>(null);
 
   /** What the round played, written out once it is answered. */
   const score = $derived.by(() => {
@@ -45,43 +42,57 @@
     [...t.stage.degrees].sort((a, b) => degreeSemitones(a) - degreeSemitones(b)),
   );
 
-  function toggleDrone() {
-    if (droneStop) {
-      droneStop();
-      droneStop = null;
-    } else droneStop = startDrone(tonicMidi(t.tonic));
+  function show(v: typeof view) {
+    t.stop();
+    view = v;
   }
 
-  async function toggleGuitar() {
-    byGuitar = !byGuitar;
-    stopPitch?.();
-    stopPitch = null;
-    if (!byGuitar) return;
-    const input = await ensureInput().catch(() => null);
-    if (!input) return (byGuitar = false);
-    stopPitch = trackPitch(input.source, (n) => {
-      const d = degreeForChroma(n.midi % 12, tonicMidi(t.tonic) % 12, t.stage.degrees);
-      if (d && view === 'quiz') void t.answer(d);
-    });
+  const cadence = () => void playCadence(t.tonic, t.stage.mode, settings.ear.cadence);
+
+  function stopDrone() {
+    droneStop?.();
+    droneStop = null;
   }
+
+  function toggleDrone() {
+    if (droneStop) stopDrone();
+    else droneStop = startDrone(tonicMidi(t.tonic));
+  }
+
+  function newKey() {
+    const droning = !!droneStop;
+    stopDrone();
+    t.newKey();
+    if (droning) toggleDrone();
+  }
+
+  const press = (d: string) => void (view === 'quiz' ? t.answer(d) : t.explore(d));
+
+  listenForAnswers((n) => {
+    // The guitar hears the app too, so it answers only once the note has rung out.
+    if (view !== 'quiz' || t.phase !== 'answer') return;
+    const d = degreeForChroma(n.midi % 12, tonicMidi(t.tonic) % 12, t.stage.degrees);
+    if (d) void t.answer(d);
+  });
+
+  useMainAction({
+    run: () => (view === 'quiz' ? void t.main() : cadence()),
+    stop: () => t.stop(),
+    anywhere: () => view === 'quiz' && (t.phase === 'idle' || t.phase === 'feedback'),
+  });
 
   function onKey(e: KeyboardEvent) {
-    if (e.target instanceof HTMLSelectElement || view !== 'quiz') return;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      if (!t.question || t.feedback) void t.ask();
-    } else if (e.key === 'r') void t.replay();
+    if (e.target instanceof Element && e.target.closest('input, select')) return;
+    if (e.key === 'r' && view === 'quiz') void t.replay();
     else if (/^[1-7]$/.test(e.key)) {
       const d = pads.find((p) => p.replace(/[b#]/g, '') === e.key);
-      if (d) void t.answer(d);
+      if (d) press(d);
     }
   }
 
   onDestroy(() => {
-    droneStop?.();
-    stopPitch?.();
-    stopEarSound();
-    void logPractice('ear', (Date.now() - opened) / 1000);
+    stopDrone();
+    t.stop();
   });
 </script>
 
@@ -101,81 +112,66 @@
     {/each}
   </select>
   <div class="seg" role="group" aria-label="View">
-    <button aria-pressed={view === 'explore'} onclick={() => (view = 'explore')}>Explore</button>
-    <button aria-pressed={view === 'quiz'} onclick={() => (view = 'quiz')}>Quiz</button>
+    <button aria-pressed={view === 'quiz'} onclick={() => show('quiz')}>Quiz</button>
+    <button aria-pressed={view === 'explore'} onclick={() => show('explore')}>Explore</button>
   </div>
+  <p class="key">
+    Key of <strong>{prettyNote(t.tonic)} {t.stage.mode}</strong>
+    <button class="btn link" onclick={newKey}>New key</button>
+  </p>
 </header>
 
-<div class="row key">
-  <p>Key of <strong>{prettyNote(t.tonic)} {t.stage.mode}</strong></p>
-  <button class="btn link" onclick={() => t.newKey()}>New key</button>
-  <button class="btn link" onclick={toggleDrone}>{droneStop ? 'Stop drone' : 'Drone'}</button>
-  <button class="btn link" onclick={() => playCadence(t.tonic, t.stage.mode, settings.ear.cadence)}>
-    Cadence
-  </button>
+<EarIntro />
+
+{#if view === 'quiz'}
+  <EarRound {t} />
+{:else}
+  <div class="row lead">
+    <button class="btn" onclick={cadence}>Play the chords</button>
+    <button class="btn" onclick={toggleDrone}>
+      {droneStop ? 'Stop the drone' : 'Hold the home note'}
+    </button>
+    <span class="quiet">Then play the steps one by one and compare each with home.</span>
+  </div>
+{/if}
+
+<div class="pads" role="group" aria-label="Scale steps">
+  {#each pads as d (d)}
+    <button
+      class="pad"
+      class:right={view === 'quiz' && t.feedback && d === t.feedback.degree}
+      class:wrong={view === 'quiz' && t.feedback && !t.feedback.correct && d === t.feedback.answer}
+      disabled={view === 'quiz' && !t.canAnswer}
+      onclick={() => press(d)}
+    >
+      {prettyDegree(d)}<small>{degreeFeel(d)}</small>
+    </button>
+  {/each}
 </div>
 
-{#if view === 'explore'}
-  <p class="quiet lead">
-    Play the cadence, then each degree. Notice how each note leans: 7 pulls up to 1, 4 leans down to
-    3. Compare two degrees back to back before you quiz.
-  </p>
-  <div class="pads">
-    {#each pads as d (d)}
-      <button class="pad" onclick={() => t.explore(d)}>{prettyDegree(d)}</button>
-    {/each}
-  </div>
-{:else}
-  <div class="row quiz-bar">
-    <button
-      class="btn primary"
-      onclick={() => t.ask()}
-      disabled={t.waiting || (!!t.question && !t.feedback)}
-    >
-      {t.question ? 'Next' : 'Start'}
+{#if view === 'quiz'}
+  <div class="row">
+    <button class="btn" class:primary={t.phase === 'idle'} onclick={() => t.main()}>
+      {t.phase === 'idle' ? 'Start' : t.phase === 'feedback' ? 'Next' : 'Hear it again'}
+      <kbd>Space</kbd>
     </button>
-    <button class="btn" onclick={() => t.replay()} disabled={!t.question || t.waiting}>
-      Replay
-    </button>
-    <label class="row small">
-      <input type="checkbox" checked={byGuitar} onchange={toggleGuitar} /> Answer on guitar
-    </label>
-  </div>
-  {#if t.waiting && settings.ear.singFirst}<p class="quiet">Sing the note, then answer.</p>{/if}
-
-  <div class="pads">
-    {#each pads as d (d)}
-      <button
-        class="pad"
-        class:right={t.feedback && d === t.feedback.degree}
-        class:wrong={t.feedback && !t.feedback.correct && d === t.feedback.answer}
-        disabled={!t.question || !!t.feedback || t.waiting}
-        onclick={() => t.answer(d)}
-      >
-        {prettyDegree(d)}
-      </button>
-    {/each}
-  </div>
-
-  <p class="feedback" aria-live="polite">
-    {#if t.feedback?.correct}<span class="ok">Correct: {prettyDegree(t.feedback.degree)}</span>
-    {:else if t.feedback}
-      <span class="bad">That was {prettyDegree(t.feedback.degree)}</span>, you answered {prettyDegree(
-        t.feedback.answer,
-      )}.
-    {:else if byGuitar && audioState.input}<span class="quiet">
-        Play your answer on the guitar.
+    <NextIn countdown={t.countdown} />
+    <AnswerByGuitar />
+    {#if t.accuracy !== null}
+      <span class="num score">
+        {percent(t.accuracy)} of the last {t.recent.length} right
       </span>
     {/if}
-  </p>
-
+  </div>
+  {#if t.promoted}
+    <p class="row promoted">
+      <strong class="ok">Next stage unlocked.</strong>
+      <button class="btn primary" onclick={() => t.nextStage()}>
+        {earStages[t.unlocked]?.title}
+      </button>
+    </p>
+  {/if}
   {#if score}<EarStaff {score} correct={!!t.feedback?.correct} />{/if}
-
-  <p class="small quiet">
-    {#if t.accuracy !== null}Last {t.recent.length}: {percent(t.accuracy)} correct.{/if}
-    {percent(settings.ear.promoteThreshold)} over the last {settings.ear.promoteWindow} answers unlocks
-    the next stage. Enter for the next note, R replays, number keys answer.
-  </p>
 {/if}
 
 <style>
@@ -183,13 +179,12 @@
     gap: 1.25rem;
   }
   .key {
-    margin: 1rem 0 1.5rem;
+    margin-left: auto;
+  }
+  .key .btn {
+    margin-left: 0.75rem;
   }
   .lead {
-    max-width: 58ch;
-    margin-bottom: 1.5rem;
-  }
-  .quiz-bar {
     margin-bottom: 1.5rem;
   }
   .pads {
@@ -203,10 +198,21 @@
     padding: 0.9rem 1rem;
     font-size: var(--t-28);
     font-weight: 650;
+    line-height: 1.2;
     border: 1px solid var(--rule);
     border-radius: var(--r-ctl);
     background: var(--surface);
     cursor: pointer;
+  }
+  .pad small {
+    display: block;
+    font-size: var(--t-14);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .pad.right small,
+  .pad.wrong small {
+    color: inherit;
   }
   .pad:hover:not(:disabled) {
     border-color: var(--ink);
@@ -224,9 +230,10 @@
     border-color: var(--miss);
     color: #fff;
   }
-  .feedback {
-    min-height: 1.5rem;
-    font-size: var(--t-20);
-    margin-bottom: 1rem;
+  .score {
+    margin-left: auto;
+  }
+  .promoted {
+    margin-top: 1rem;
   }
 </style>

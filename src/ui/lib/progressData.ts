@@ -6,19 +6,20 @@ import { db } from '../../data/db';
 export type Range = '30' | '90' | 'all';
 
 export const sinceDay = (range: Range) =>
-  range === 'all' ? '0000-00-00' : addDays(dayOf(), -Number(range));
+  range === 'all' ? '0000-00-00' : addDays(dayOf(), 1 - Number(range));
 
 /** Everything the progress screen draws, for one date range. */
 export async function loadProgress(range: Range) {
   const since = sinceDay(range);
-  const [attempts, ear, practice, songs] = await Promise.all([
+  const [attempts, ear, theory, practice, songs] = await Promise.all([
     db.attempts.where('day').aboveOrEqual(since).toArray(),
     db.earAnswers.where('day').aboveOrEqual(since).toArray(),
+    db.theoryAnswers.where('day').aboveOrEqual(since).toArray(),
     // Weekly minutes always cover the last eight weeks.
     db.practice.where('day').aboveOrEqual(addDays(dayOf(), -63)).toArray(),
     db.songs.toArray(),
   ]);
-  return { attempts, ear, practice, songs };
+  return { attempts, ear, theory, practice, songs };
 }
 
 export type ProgressData = Awaited<ReturnType<typeof loadProgress>>;

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onMount } from 'svelte';
   import { theoryUnits } from '../../core/curriculum/content';
-  import { getKV, logPractice, setKV } from '../../data/repo';
+  import { getKV, setKV } from '../../data/repo';
   import ChordQuiz from '../components/ChordQuiz.svelte';
   import FindNote from '../components/FindNote.svelte';
   import TheoryExplore from '../components/TheoryExplore.svelte';
@@ -14,7 +14,6 @@
     ['chords-of-key', 'Chords of a key'],
   ];
 
-  const opened = Date.now();
   let unitId = $state(theoryUnits[0]!.id);
   let chosen = $state<View | null>(null);
   const unit = $derived(theoryUnits.find((u) => u.id === unitId) ?? theoryUnits[0]!);
@@ -32,8 +31,6 @@
     chosen = null;
     void setKV('theoryUnit', id);
   }
-
-  onDestroy(() => void logPractice('theory', (Date.now() - opened) / 1000));
 </script>
 
 <header class="row head">
@@ -48,10 +45,7 @@
   </div>
 </header>
 
-<p class="goal">
-  {unit.goal}
-  <span class="quiet">{unit.topics.join('. ')}.</span>
-</p>
+<p class="goal quiet">{unit.goal}</p>
 
 <div class="body">
   {#if view === 'explore'}
@@ -73,10 +67,6 @@
   .goal {
     margin-top: 0.75rem;
     max-width: 70ch;
-  }
-  .goal span {
-    display: block;
-    font-size: var(--t-14);
   }
   .body {
     margin-top: 1.5rem;

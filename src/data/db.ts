@@ -9,6 +9,7 @@ import type {
   Song,
   SongRun,
   SrsRow,
+  TheoryAnswer,
 } from './models';
 
 export class PracticeDb extends Dexie {
@@ -16,6 +17,7 @@ export class PracticeDb extends Dexie {
   songs!: EntityTable<Song, 'id'>;
   songRuns!: EntityTable<SongRun, 'id'>;
   earAnswers!: EntityTable<EarAnswer, 'id'>;
+  theoryAnswers!: EntityTable<TheoryAnswer, 'id'>;
   srs!: EntityTable<SrsRow, 'id'>;
   recordings!: EntityTable<RecordingRow, 'id'>;
   devices!: EntityTable<DeviceProfile, 'id'>;
@@ -37,6 +39,7 @@ export class PracticeDb extends Dexie {
     });
     // Song takes and improvising share the recordings table.
     this.version(2).stores({ recordings: '++id, day, at, label, kind, songId' });
+    this.version(3).stores({ theoryAnswers: '++id, day' });
   }
 }
 
@@ -47,6 +50,7 @@ export const TABLES = [
   'songs',
   'songRuns',
   'earAnswers',
+  'theoryAnswers',
   'srs',
   'recordings',
   'devices',

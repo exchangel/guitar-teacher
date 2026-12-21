@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Metrics } from '../scoring/metrics';
 import {
   accuracyByDegree,
+  accuracyByItem,
   cellTempoGrid,
   minutesByArea,
   rhythmByDay,
@@ -67,5 +68,18 @@ describe('progress data', () => {
     ]);
     expect(a.map((x) => x.degree)).toEqual(['1', 'b3', '5']);
     expect(a[1]).toEqual({ degree: 'b3', accuracy: 0.5, n: 2 });
+  });
+});
+
+describe('accuracyByItem', () => {
+  it('puts the weakest item first and times only right answers', () => {
+    const a = (item: string, correct: boolean, seconds: number) => ({ item, correct, seconds });
+    expect(
+      accuracyByItem([a('G', true, 1), a('G', true, 3), a('F', false, 9), a('F', true, 2)]),
+    ).toEqual([
+      { item: 'F', accuracy: 0.5, n: 2, seconds: 2 },
+      { item: 'G', accuracy: 1, n: 2, seconds: 2 },
+    ]);
+    expect(accuracyByItem([a('C', false, 4)])[0]!.seconds).toBeNull();
   });
 });

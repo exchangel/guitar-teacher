@@ -73,6 +73,26 @@ export const SettingsSchema = z.object({
     .prefault({})
     .meta({ title: 'Audio' }),
 
+  flow: z
+    .object({
+      keepGoing: bool(true, {
+        title: 'Go on without a key press',
+        description: 'The next question or attempt starts by itself.',
+      }),
+      pauseSec: int(5, 1, 20, {
+        title: 'Pause before going on',
+        description: 'After a wrong answer or a rhythm attempt.',
+        unit: 's',
+      }),
+      answerByGuitar: bool(false, {
+        title: 'Answer drills on the guitar',
+        description: 'Theory and Ear listen for the note you play. Needs the guitar input.',
+      }),
+      guideNotes: bool(false, { title: 'Play the warm-up notes along with the click' }),
+    })
+    .prefault({})
+    .meta({ title: 'Hands-free' }),
+
   metronome: z
     .object({
       sound: choice(['click', 'wood'], 'click', {
@@ -171,6 +191,7 @@ export const SettingsSchema = z.object({
 
   session: z
     .object({
+      warmupSeconds: int(45, 15, 180, { title: 'Time per warm-up exercise', unit: 's', step: 5 }),
       length: choice(['30', '60'], '30', {
         title: 'Default session',
         labels: { '30': '30 min', '60': '60 min' },
@@ -204,8 +225,9 @@ export const SettingsSchema = z.object({
       cleanLoops: int(3, 1, 10, { title: 'Clean loops before speeding up' }),
       countIn: bool(true, { title: 'Count-in' }),
       recordTakes: bool(true, {
-        title: 'Keep a recording of clean loops and full runs',
-        description: 'Needs the guitar input from Audio setup.',
+        title: 'Record every pass',
+        description:
+          'Needs the guitar input. Each section keeps its first take, its fastest clean one and the latest four.',
       }),
     })
     .prefault({})

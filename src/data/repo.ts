@@ -1,4 +1,5 @@
 import type { BlockKind } from '../core/session/planner';
+import { takesToDrop } from '../core/session/takes';
 import { dayOf } from '../core/util/date';
 import { db } from './db';
 import type {
@@ -10,6 +11,7 @@ import type {
   RhythmMode,
   Song,
   SongRun,
+  TheoryAnswer,
 } from './models';
 
 /** Small domain helpers so screens never talk to IndexedDB directly. */
@@ -23,15 +25,24 @@ export async function setKV(key: string, value: unknown): Promise<void> {
   await db.kv.put({ key, value });
 }
 
+/** Adds practice time to today's total for an area. */
 export async function logPractice(area: BlockKind | 'free', seconds: number): Promise<void> {
   if (seconds < 1) return;
-  await db.practice.add({ day: dayOf(), area, seconds: Math.round(seconds) });
+  const day = dayOf();
+  await db.transaction('rw', db.practice, async () => {
+    const row = await db.practice
+      .where('day')
+      .equals(day)
+      .filter((p) => p.area === area)
+      .first();
+    if (row) await db.practice.update(row.id!, { seconds: row.seconds + Math.round(seconds) });
+    else await db.practice.add({ day, area, seconds: Math.round(seconds) });
+  });
 }
 
 export async function addAttempt(a: Omit<RhythmAttempt, 'id' | 'at' | 'day'>): Promise<void> {
   const now = new Date();
   await db.attempts.add({ ...a, at: now.toISOString(), day: dayOf(now) });
-  await logPractice('rhythm', a.durationSec);
 }
 
 export function attemptsFor(unitId: string, mode?: RhythmMode): Promise<RhythmAttempt[]> {
@@ -56,6 +67,11 @@ export const ladderKey = (unitId: string, mode: RhythmMode) => `ladder:${unitId}
 export async function addEarAnswer(a: Omit<EarAnswer, 'id' | 'at' | 'day'>): Promise<void> {
   const now = new Date();
   await db.earAnswers.add({ ...a, at: now.toISOString(), day: dayOf(now) });
+}
+
+export async function addTheoryAnswer(a: Omit<TheoryAnswer, 'id' | 'at' | 'day'>): Promise<void> {
+  const now = new Date();
+  await db.theoryAnswers.add({ ...a, at: now.toISOString(), day: dayOf(now) });
 }
 
 export async function addSongRun(r: Omit<SongRun, 'id' | 'at' | 'day'>): Promise<number> {
@@ -99,8 +115,6 @@ export async function deleteSong(id: number): Promise<void> {
 
 export type NewRecording = Omit<RecordingRow, 'id' | 'at' | 'day'>;
 
-const LATEST_TAKES = 4;
-
 export async function addRecording(r: NewRecording): Promise<number> {
   const now = new Date();
   const id = (await db.recordings.add({ ...r, at: now.toISOString(), day: dayOf(now) }))!;
@@ -108,13 +122,16 @@ export async function addRecording(r: NewRecording): Promise<number> {
   return id;
 }
 
-/** A section keeps its first take, to hear how far it has come, and the latest few. */
 async function pruneTakes(songId: number, sectionId: string | undefined): Promise<void> {
   const takes = (await db.recordings.where('songId').equals(songId).sortBy('at')).filter(
     (r) => r.sectionId === sectionId,
   );
-  const drop = takes.slice(1, Math.max(1, takes.length - LATEST_TAKES));
-  await db.recordings.bulkDelete(drop.map((r) => r.id!));
+  await db.recordings.bulkDelete(takesToDrop(takes.map((r) => ({ ...r, id: r.id! }))));
+}
+
+/** Records how a take went, or clears the mark. */
+export async function markRecording(id: number, clean: boolean | undefined): Promise<void> {
+  await db.recordings.update(id, { clean });
 }
 
 /** Newest first. */

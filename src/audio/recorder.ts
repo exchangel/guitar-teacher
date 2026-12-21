@@ -9,7 +9,7 @@ export interface Recorder {
 }
 
 function pickMimeType(): string {
-  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
   return types.find((t) => MediaRecorder.isTypeSupported(t)) ?? '';
 }
 

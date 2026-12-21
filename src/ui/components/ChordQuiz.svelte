@@ -1,50 +1,69 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { chordQuestion, type ChordQuestion } from '../../core/theory/quiz';
   import { createRng } from '../../core/util/rng';
+  import { addTheoryAnswer } from '../../data/repo';
+  import { settings } from '../../settings/store.svelte';
+  import { Countdown } from '../lib/countdown.svelte';
   import { percent, prettyNote } from '../lib/format';
+  import { useMainAction } from '../lib/mainAction';
   import { currentTonic, theoryView as v } from '../lib/theoryState.svelte';
+  import NextIn from './NextIn.svelte';
 
   const rng = createRng(Date.now());
+  const countdown = new Countdown();
   let anyKey = $state(false);
-  let question = $state<ChordQuestion | null>(null);
+  let question = $state.raw<ChordQuestion>(ask());
   let chosen = $state<string | null>(null);
   let correct = $state(0);
   let total = $state(0);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let askedAt = performance.now();
 
-  function next() {
-    clearTimeout(timer);
+  function ask(): ChordQuestion {
     const tonic = currentTonic(anyKey ? Math.floor(rng() * 12) : v.index);
-    question = chordQuestion(rng, tonic, v.mode, v.sevenths);
-    chosen = null;
+    return chordQuestion(rng, tonic, v.mode, v.sevenths);
   }
 
+  function next() {
+    countdown.cancel();
+    question = ask();
+    chosen = null;
+    askedAt = performance.now();
+  }
+
+  /** Records an answer; an empty one means "show me". */
   function answer(option: string) {
-    if (!question || chosen) return;
+    if (chosen !== null) return;
     chosen = option;
     total++;
-    if (option === question.answer) {
-      correct++;
-      timer = setTimeout(next, 800);
-    }
+    const right = option === question.answer;
+    if (right) correct++;
+    void addTheoryAnswer({
+      drill: 'chord',
+      item: question.degree,
+      correct: right,
+      seconds: (performance.now() - askedAt) / 1000,
+    });
+    if (right) countdown.start(0.8, next);
+    else if (settings.flow.keepGoing) countdown.start(settings.flow.pauseSec, next);
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (!question || chosen) next();
-    } else if (/^[1-4]$/.test(e.key) && question) answer(question.options[Number(e.key) - 1]!);
+    if (e.target instanceof Element && e.target.closest('input, select')) return;
+    const option = /^[1-4]$/.test(e.key) ? question.options[Number(e.key) - 1] : undefined;
+    if (option) answer(option);
   }
 
-  $effect(() => () => clearTimeout(timer));
+  const showAnswerOrNext = () => (chosen === null ? answer('') : next());
+  useMainAction({ run: showAnswerOrNext, anywhere: () => chosen !== null });
+  onDestroy(() => countdown.cancel());
 </script>
 
 <svelte:window onkeydown={onKey} />
 
 <div class="row">
-  <label><input type="checkbox" bind:checked={anyKey} /> Any key</label>
-  <label><input type="checkbox" bind:checked={v.sevenths} /> Sevenths</label>
+  <label><input type="checkbox" bind:checked={anyKey} onchange={next} /> Any key</label>
+  <label><input type="checkbox" bind:checked={v.sevenths} onchange={next} /> Sevenths</label>
   <span class="quiet small">
     {anyKey
       ? `All ${v.mode} keys`
@@ -52,30 +71,39 @@
   </span>
 </div>
 
-<p class="prompt" aria-live="polite">
-  {question ? prettyNote(question.prompt) : 'Chords of a key, by number and by name.'}
-</p>
+<p class="prompt" aria-live="polite">{prettyNote(question.prompt)}</p>
 
-{#if question}
-  <div class="options" role="group" aria-label="Answers">
-    {#each question.options as o, i (o)}
-      <button
-        class:right={chosen && o === question.answer}
-        class:wrong={chosen === o && o !== question.answer}
-        disabled={!!chosen}
-        onclick={() => answer(o)}
-      >
-        <small>{i + 1}</small>{prettyNote(o)}
-      </button>
-    {/each}
-  </div>
-{/if}
+<div class="options" role="group" aria-label="Answers">
+  {#each question.options as o, i (o)}
+    <button
+      class:right={chosen !== null && o === question.answer}
+      class:wrong={chosen === o && o !== question.answer}
+      disabled={chosen !== null}
+      onclick={() => answer(o)}
+    >
+      <small>{i + 1}</small>{prettyNote(o)}
+    </button>
+  {/each}
+</div>
+
+<!-- After a miss, the whole key in order shows where the chord sits. -->
+<ol class="key" class:hidden={chosen === null || chosen === question.answer}>
+  {#each question.key as c (c.symbol)}
+    <li class:target={c.roman === question.degree}>
+      <span class="quiet">{c.roman}</span>
+      {prettyNote(c.symbol)}
+    </li>
+  {/each}
+</ol>
 
 <div class="row foot">
-  <button class="btn primary" onclick={next}>{question ? 'Next question' : 'Start'}</button>
-  {#if total > 0}<span class="num">
-      {correct} of {total} right ({percent(correct / total)})
-    </span>{/if}
+  <button class="btn" onclick={showAnswerOrNext}>
+    {chosen === null ? 'Show me' : 'Next question'} <kbd>Space</kbd>
+  </button>
+  {#if chosen !== null && chosen !== question.answer}<NextIn {countdown} />{/if}
+  {#if total > 0}
+    <span class="num score">{correct} of {total} right ({percent(correct / total)})</span>
+  {/if}
 </div>
 
 <style>
@@ -117,7 +145,23 @@
     border-color: var(--miss);
     box-shadow: inset 0 0 0 2px var(--miss);
   }
-  .foot {
-    margin-top: 1.25rem;
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    list-style: none;
+    margin: 1.25rem 0;
+    padding: 0;
+  }
+  /* Keeps its place while hidden, so the page doesn't move. */
+  .key.hidden {
+    visibility: hidden;
+  }
+  .key .target {
+    font-weight: 700;
+    color: var(--early);
+  }
+  .score {
+    margin-left: auto;
   }
 </style>

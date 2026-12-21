@@ -128,7 +128,7 @@
 
 <style>
   .ear-staff {
-    margin: 0 0 1.5rem;
+    margin: 1.5rem 0;
     opacity: 0;
     transition: opacity 0.15s;
   }

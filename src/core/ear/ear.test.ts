@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { earStages, theoryUnits } from '../curriculum/content';
 import { degreeSemitones } from '../theory/scales';
 import { createRng } from '../util/rng';
-import { cadenceChords, degreeForChroma, resolutionPath } from './degrees';
+import {
+  cadenceChords,
+  cadenceLabels,
+  degreeFeel,
+  degreeForChroma,
+  resolutionPath,
+} from './degrees';
 import { nextItem, recentAccuracy, reviewItem, shouldPromote } from './srs';
 
 describe('resolution', () => {
@@ -19,6 +25,17 @@ describe('resolution', () => {
     expect(c).toHaveLength(4);
     expect(c[3]).toEqual(c[0]);
     expect(c[0]).toContain(3);
+  });
+
+  it('names every cadence chord it plays', () => {
+    expect(cadenceLabels('major', 'I-IV-V-I')).toEqual(['I', 'IV', 'V', 'I']);
+    expect(cadenceLabels('minor', 'I-V-I')).toEqual(['i', 'V', 'i']);
+    expect(cadenceChords('minor', 'I-V-I')).toHaveLength(cadenceLabels('minor', 'I-V-I').length);
+  });
+
+  it('describes every degree a stage teaches', () => {
+    for (const d of new Set(earStages.flatMap((s) => s.degrees)))
+      expect(degreeFeel(d), d).toBeTruthy();
   });
 
   it('maps played pitch classes to degrees', () => {

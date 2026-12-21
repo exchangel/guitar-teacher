@@ -23,6 +23,7 @@ import {
 } from '../../data/repo';
 import { settings } from '../../settings/store.svelte';
 import { audioState, ensureInput } from './audioState.svelte';
+import { Countdown } from './countdown.svelte';
 import { startRun, type Run, type RunMode, type RunResult } from './rhythmRun';
 
 export interface AttemptResult {
@@ -30,7 +31,16 @@ export interface AttemptResult {
   issues: string[];
   bpm: number;
   next: number;
+  /** A new exercise comes next: this one is learned. */
+  fresh: boolean;
 }
+
+/** Clean attempts in a row before going on to a new exercise. */
+const CLEAN_BEFORE_NEW = 2;
+/** With fewer notes hit than this you have probably stopped, so the next attempt waits. */
+const STILL_PLAYING = 0.25;
+/** Extra taps at the end of an attempt don't count as "go on" for this long. */
+const SETTLE_MS = 800;
 
 /** State and actions of the Rhythm screen; the component only renders it. */
 export class RhythmPractice {
@@ -45,10 +55,19 @@ export class RhythmPractice {
   cleanDays = $state(0);
   run = $state<Run | null>(null);
   cursor = $state<number | null>(null);
+  /** Pressed start, not running yet. */
+  starting = $state(false);
   extras = $state<number[]>([]);
   result = $state<AttemptResult | null>(null);
+  /** Why the last attempt was neither scored nor saved, if it wasn't. */
+  uncounted = $state<'no-notes' | 'off-beat' | null>(null);
+  readonly countdown = new Countdown();
   readonly hits = new SvelteMap<number, number>();
   readonly missed = new SvelteSet<number>();
+  private cleanInRow = 0;
+  private settledAt = 0;
+  /** Grows with every start and stop, so work that was overtaken can tell. */
+  private turn = 0;
   private ladder: LadderKV = { bpm: settings.curriculum.startBpm, fails: 0 };
 
   unit = $derived(rhythmUnit(this.unitId));
@@ -106,6 +125,7 @@ export class RhythmPractice {
 
   async setMode(m: RunMode): Promise<void> {
     this.mode = m;
+    this.reset();
     await setKV('rhythmMode', m);
     await this.loadProgress();
   }
@@ -117,6 +137,7 @@ export class RhythmPractice {
 
   /** Practise one bar alone (or all bars again with null). */
   focus(bar: number | null): void {
+    this.cleanInRow = 0;
     this.focusBar = bar;
     this.reset();
   }
@@ -148,22 +169,43 @@ export class RhythmPractice {
   }
 
   reset(): void {
+    this.countdown.cancel();
     this.hits.clear();
     this.missed.clear();
     this.extras = [];
     this.result = null;
+    this.uncounted = null;
+  }
+
+  /** Whether a tap could still belong to the attempt that just ended. */
+  get settling(): boolean {
+    return performance.now() < this.settledAt;
   }
 
   stop(): void {
+    this.turn++;
+    this.countdown.cancel();
+    this.starting = false;
     this.run?.stop();
   }
 
   async toggle(): Promise<void> {
-    if (this.run) return this.stop();
+    if (this.run || this.starting) return this.stop();
+    if (this.result?.fresh) this.newExercise();
     this.reset();
+    const turn = ++this.turn;
+    this.starting = true;
+    try {
+      await this.play(turn);
+    } finally {
+      if (turn === this.turn) this.starting = false;
+    }
+  }
+
+  private async play(turn: number): Promise<void> {
     const string = this.mode === 'string';
     const input = string ? await ensureInput().catch(() => null) : null;
-    if (string && !input) return;
+    if ((string && !input) || turn !== this.turn) return;
     const offsetSec = string
       ? deviceOffsetSec(audioState.profile ?? undefined)
       : settings.audio.keyboardOffsetMs / 1000;
@@ -185,6 +227,8 @@ export class RhythmPractice {
         },
       },
     );
+    if (turn !== this.turn) return r.stop();
+    this.starting = false;
     this.run = r;
     const tick = () => {
       if (this.run !== r) return;
@@ -195,7 +239,16 @@ export class RhythmPractice {
     const res = await r.result;
     this.run = null;
     this.cursor = null;
-    if (res && this.mode !== 'listen') await this.finish(res, r);
+    if (!res || this.mode === 'listen') return;
+    this.settledAt = performance.now() + SETTLE_MS;
+    if (res.metrics.hits === 0) {
+      this.uncounted = res.onsets.length ? 'off-beat' : 'no-notes';
+      return;
+    }
+    await this.finish(res, r);
+    if (turn !== this.turn || res.metrics.hitRate < STILL_PLAYING) return;
+    if (settings.flow.keepGoing)
+      this.countdown.start(settings.flow.pauseSec, () => void this.toggle());
   }
 
   /** Shows the final one-to-one scoring, saves the attempt and moves the tempo ladder. */
@@ -212,7 +265,10 @@ export class RhythmPractice {
       failsBeforeStepDown: cur.failsBeforeStepDown,
       minBpm: cur.minBpm,
     });
-    this.result = { metrics, issues, bpm: this.bpm, next: next.bpm };
+    const clean = issues.length === 0;
+    this.cleanInRow = clean ? this.cleanInRow + 1 : 0;
+    const fresh = this.focusBar === null && this.cleanInRow >= CLEAN_BEFORE_NEW;
+    this.result = { metrics, issues, bpm: this.bpm, next: next.bpm, fresh };
     await addAttempt({
       unitId: this.unitId,
       mode: this.ladderMode,
@@ -220,7 +276,7 @@ export class RhythmPractice {
       bpm: this.bpm,
       cells: cellsOf(this.ex),
       metrics,
-      clean: issues.length === 0,
+      clean,
       durationSec: res.durationSec,
     });
     await setKV(ladderKey(this.unitId, this.ladderMode), next);

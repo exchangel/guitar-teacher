@@ -38,3 +38,26 @@ export function degreeForChroma(
   const s = (((chroma - tonicChroma) % 12) + 12) % 12;
   return degrees.find((d) => degreeSemitones(d) === s) ?? null;
 }
+
+const FEEL: Record<string, string> = {
+  '1': 'home',
+  b2: 'dark, falls to 1',
+  '2': 'passing, falls to 1',
+  b3: 'settled, dark',
+  '3': 'settled, bright',
+  '4': 'leans down to 3',
+  '#4': 'sharp, climbs to 5',
+  '5': 'open, steady',
+  b6: 'heavy, falls to 5',
+  '6': 'light, falls to 5',
+  b7: 'loose, bluesy',
+  '7': 'pulls up to 1',
+};
+
+/** How a scale degree tends to sound against the home note, in a few words. */
+export const degreeFeel = (degree: string): string => FEEL[degree] ?? '';
+
+/** Roman numerals of a cadence, in playing order. */
+export function cadenceLabels(mode: KeyMode, kind: 'I-IV-V-I' | 'I-V-I'): string[] {
+  return kind.split('-').map((n) => (mode === 'minor' && n !== 'V' ? n.toLowerCase() : n));
+}

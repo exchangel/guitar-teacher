@@ -1,6 +1,6 @@
 import { Note } from 'tonal';
 import { keyAlteration, type KeyMode } from '../theory/keys';
-import { cadenceChords, resolutionPath } from './degrees';
+import { cadenceChords, cadenceLabels, resolutionPath } from './degrees';
 
 export type Clef = 'treble' | 'bass';
 
@@ -121,9 +121,7 @@ const pc = (name: string) => Note.pitchClass(name);
 export function earScore(r: EarRound): EarScore {
   const tonic = keyTonic(r.tonic, r.mode);
   const fifths = keyAlteration(tonic, r.mode);
-  const numerals = r.cadence
-    .split('-')
-    .map((n) => (r.mode === 'minor' && n !== 'V' ? n.toLowerCase() : n));
+  const numerals = cadenceLabels(r.mode, r.cadence);
   const raw: { names: string[]; midis: number[]; label: string; role: ChordRole }[][] = [];
 
   raw.push(

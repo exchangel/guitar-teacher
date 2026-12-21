@@ -32,6 +32,10 @@ export interface ChordQuestion {
   prompt: string;
   options: string[];
   answer: string;
+  /** Roman numeral of the chord asked about, either way round. */
+  degree: string;
+  /** All chords of the key in order, to show after a miss. */
+  key: { roman: string; symbol: string }[];
 }
 
 function shuffle<T>(rng: Rng, items: T[]): T[] {
@@ -69,5 +73,7 @@ export function chordQuestion(
       : `Which degree is ${target.symbol} in ${keyName}?`,
     options: shuffle(rng, [target, ...others]).map(field),
     answer: field(target),
+    degree: target.roman,
+    key: chords.map(({ roman, symbol }) => ({ roman, symbol })),
   };
 }

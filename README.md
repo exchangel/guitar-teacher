@@ -8,10 +8,10 @@ recording. Nothing leaves the browser.
 ## What it does
 
 - **Today**: a 30 or 60 minute plan built from where you are (warm-up, rhythm,
-  ear, theory, song). When a block's time is up it chimes and waits; go on, or take
+  ear, theory, song). When a block's time is up it chimes once and waits; go on, or take
   five more minutes. Skip a block or do it later; anything skipped comes first tomorrow.
-- **Warm-up**: one finger per fret across all six strings with the click, shown as tab
-  with pick directions. The finger order changes each day.
+- **Warm-up**: four short exercises a day in tab, one after the other on the click: finger
+  patterns, scale boxes, broken chords, hammer-ons and pull-offs. Each says what it trains.
 - **Rhythm**: exercises built from rhythm cells (`x-x-`, `-x-x`, triplets, ties) in
   ten units from quarter notes to odd meters. Listen, tap along with the keyboard, or play
   a muted string. Exercises are written in standard rhythm notation with counting and
@@ -21,24 +21,31 @@ recording. Nothing leaves the browser.
   you set by hand sticks, and the ladder goes on from there.
 - **Songs**: import Guitar Pro, MusicXML or alphaTex files. A cursor follows playback.
   Drag across the score to loop bars, then keep them as a section with its own speed;
-  mark each pass clean or not, and enough clean passes raise the speed. Each loop is
-  recorded; clean loops and full runs are kept, the rest discarded. The key is
+  mark each pass clean or not, and enough clean passes raise the speed. Every pass is
+  recorded by itself; the first, the fastest clean and the latest four are kept. The key is
   estimated from the notes and can be opened on the theory fretboard.
 - **Improvise**: a drone in any key with the scale on the fretboard, and a record
   button to listen back.
-- **Ear**: scale degrees in a key, heard after a cadence. Explore over a drone first,
-  then quiz. Answer by clicking or by playing the note. Wrong answers replay both
+- **Ear**: hear a key, then one note, and say which step of the key it is. Explore over
+  a drone first, then quiz. Answer by clicking or by playing the note. Wrong answers replay both
   notes; each answer resolves to the tonic. After each answer the round is written on
   a grand staff: cadence, the note, and the way back to the tonic.
 - **Theory**: fretboard with scales, modes, diatonic chords and CAGED shapes, a
   circle of fifths, and two drills: find the note, and chords of a key.
-- **Progress**: charts per rhythm unit, a cells-by-tempo heatmap, ear accuracy,
+- **Progress**: charts per rhythm unit, a cells-by-tempo heatmap, ear and theory accuracy,
   practice time, song section speeds, weekly recordings side by side, and a weekly
   summary as JSON.
 
+## Hands on the guitar
+
+Space, Enter, a page-turner pedal (Page Down) or a click on any empty part of the page
+starts, stops and goes on. Drills continue by themselves after a short pause, and Theory
+and Ear can listen for the note you play instead of a click. All of it can be changed under
+**Settings → Hands-free**; [the practice review](docs/practice-review.md) lists every key.
+
 ## Running it
 
-Needs Node 20.19 or newer and a Chromium browser (Chrome or Edge on a desktop).
+Needs Node 20.19 or newer and a desktop browser: Firefox, Chrome or Edge.
 
 ```sh
 npm install
@@ -77,6 +84,8 @@ On other systems these cost a little build speed and nothing else.
 3. For Tap mode, run the keyboard calibration too. The tap key is Space by
    default and can be changed there.
 
+Calibrate once in each browser you use: the delay differs between them.
+
 ## Data
 
 Practice data lives in IndexedDB, settings in localStorage. **Settings → Backup**
@@ -98,7 +107,7 @@ The Songs screen shows it with search links and a button to attach each file:
 ## Layout
 
 ```
-content/curriculum/   rhythm, theory and ear curricula as JSON
+content/curriculum/   warm-up, rhythm, theory and ear curricula as JSON
 content/songs/        the demo study, and the optional local wishlist
 src/core/             music logic: rhythm, scoring, theory, ear, curriculum, session.
                       Pure TypeScript, no DOM, unit-tested
@@ -109,6 +118,7 @@ src/data/             Dexie database, models, backup
 src/settings/         one zod schema; the settings screen is generated from it
 src/ui/               Svelte screens, components and screen state
 docs/spec.md          the specification and the roadmap
+docs/practice-review.md  why practice works the way it does, with sources
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the code rules.

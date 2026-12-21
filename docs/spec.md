@@ -15,7 +15,7 @@ weeks. Out of scope: camera hand tracking, pick direction from audio, accounts, 
 
 TypeScript (strict), Vite, Svelte 5, alphaTab (scores and song playback), tonal
 (theory), pitchy (pitch), Dexie (IndexedDB), zod (settings and curriculum), Vitest.
-Chromium on desktop is the target browser.
+Firefox and Chromium on desktop are the target browsers.
 
 Input is opened with `echoCancellation`, `noiseSuppression` and `autoGainControl`
 off; each of them distorts onset times and levels.
@@ -27,6 +27,18 @@ off; each of them distorts onset times and levels.
 - Files under 300 lines; one job per module.
 - Curriculum is JSON, not code.
 - Settings only through `src/settings/schema.ts`.
+
+## Hands-free practice
+
+- One main action per screen (`useMainAction`): Space, Enter, Page Down (pedals) or a
+  click on an empty part of the page. Escape stops. A control used with the mouse gives
+  its focus back, so Space never presses it again; focus moved with Tab is respected.
+- Drills go on by themselves: at once after a right answer, after 5 seconds after a
+  wrong one or a rhythm attempt. The pause can be changed or turned off.
+- Theory and Ear can take answers from the guitar.
+- Practice time comes from one clock that pauses after two minutes without activity.
+
+The reasons and sources are in [practice-review.md](practice-review.md).
 
 ## Audio setup and calibration
 
@@ -45,7 +57,8 @@ computer. With a microphone, use headphones.
   playing errors don't mix with detection errors.
 - **Input comparison:** latency, jitter and detection rate per input; one is the default.
   Chrome's "default" and "communications" aliases are hidden, since they follow the
-  system choice. A run with under 3 ms jitter is flagged: the input heard the click.
+  system choice. Firefox names inputs only while one is open, so the input opens first.
+  A run with under 3 ms jitter is flagged: the input heard the click.
 - **Output:** wired speakers, headphones or the interface. Bluetooth adds a long delay
   that changes on reconnect; recalibrate after any output change.
 - **Keyboard calibration** for Tap mode, with a selectable tap key. Key taps are
@@ -118,7 +131,8 @@ break at rests, with 16th beams and stubs; triplet brackets mark triplet beats.
 Counting and pick symbols (⊓ down, V up) sit under each note.
 
 **Practice:** pick one bar to loop on its own, and play the exercise 1, 2 or 4 times
-without stopping.
+without stopping. The next attempt starts by itself; two clean attempts in a row bring a
+new exercise. An attempt in which no note lands near the beat isn't scored or saved.
 
 ## Theory
 
@@ -135,7 +149,8 @@ without stopping.
 upper-string triads, T4 minor keys and pentatonics, T5 seventh chords and ii–V–I,
 T6 borrowed and secondary chords, T7 modes in context, T8 improvisation, T9 writing.
 
-**Drills:** find the note (click or play it), chords of a key (both directions).
+**Drills:** find the note (click or play it), chords of a key (both directions). The first
+question is there on opening; answers are stored with their time.
 
 ## Ear training
 
@@ -146,6 +161,9 @@ degrees in the order {1, 5}, 3, 4, 6, 2, 7; then minor keys, then chromatic degr
 ≥ 90% over the last 20 answers. Spaced repetition (Leitner boxes) asks weak degrees
 more often. A wrong answer plays the right note and the chosen one; every answer
 resolves to the tonic. Optional pause to sing the note first.
+
+The screen shows a round as three steps that light up as they sound: the key, one note,
+your answer. Each degree carries a word for how it feels (1 is home).
 
 After an answer the round is shown on a grand staff in the key's signature: the cadence
 with roman numerals, the wrong answer (if any) and the note heard, then the way home.
@@ -168,34 +186,39 @@ and minor keys that would need double flats are written with sharps (C♯ minor)
 
 | Block     | 30 min | 60 min | Picks                                       |
 | --------- | ------ | ------ | ------------------------------------------- |
-| Warm-up   | 3      | 5      | Chromatic finger order, changes daily       |
+| Warm-up   | 3      | 5      | Four exercises, changing daily              |
 | Rhythm    | 10     | 20     | Suggested unit and review units due         |
 | Ear       | 5      | 10     | Current stage                               |
 | Theory    | 5      | 10     | Current theory unit                         |
 | Song      | 7      | 15     | Section practiced longest ago, then slowest |
 | Improvise | 0      | 0      | Optional: over a drone                      |
 
-Block timers chime when time is up and wait: next block, or five more minutes.
+Block timers chime once when time is up and wait: next block, or five more minutes. The
+notice sits at the bottom of the window, over the page, and never moves it.
 Skip and do-later; the first skipped block leads tomorrow's plan.
 
-**Warm-up:** one finger per fret, up across the strings and back down with the order
-reversed, with the click and pick directions in tab. One of eight finger orders a day.
+**Warm-up:** four exercises of 45 seconds that follow one another, in tab with the click
+and pick directions, two notes per beat. One finger per fret comes first, in one of eight
+finger orders; the others rotate: two-string spider, minor pentatonic, hammer-ons and
+pull-offs, broken open chords, major scale. They are data in
+`content/curriculum/warmup.json`.
 
 **Improvise:** a drone in the chosen key, the scale on the fretboard, and recording.
 
 ## Progress
 
 Charts per rhythm unit (fastest clean tempo, offset trend, spread), a cells × tempo
-heatmap, ear accuracy per degree, minutes per week, song section speeds. Every chart
+heatmap, ear accuracy per degree, theory accuracy and speed per item, minutes per week, song section speeds. Every chart
 has a table view. Weekly recording with a reminder, played back old next to new.
-Song loops are recorded as takes: a loop marked clean and a full run are kept (the
-first and the latest four per section), others are dropped.
+Every finished pass of a song or loop is recorded as a take, marked or not. Kept per
+section: the first, the fastest clean one and the latest four. A whole song stopped
+early is kept from 15 seconds on.
 Weekly summary export as JSON: weakest cells, stalled sections, tendencies.
 
 ## Settings
 
 One zod schema; the settings screen is generated from it. Groups: audio, metronome,
-display, rhythm curriculum, daily plan, ear training, songs. Settings and all data
+display, rhythm curriculum, daily plan, ear training, songs, hands-free. Settings and all data
 can be exported and imported.
 
 ## Testing

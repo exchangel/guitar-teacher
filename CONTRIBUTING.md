@@ -8,11 +8,15 @@
   the logic behind it (onset detection, scheduling, calibration math) is a pure module
   with tests, using synthetic audio where needed.
 - **Files stay under 300 lines**, one job per module. ESLint enforces the limit.
-- **Curriculum is data.** Rhythm units, theory units and ear stages are JSON in
+- **Curriculum is data.** Warm-ups, rhythm units, theory units and ear stages are JSON in
   `content/curriculum/`, validated by a zod schema. Adding a level needs no code.
 - **Settings come only from `src/settings/schema.ts`.** No scattered constants for
   anything a player might want to change. The settings screen is generated from the
   schema, so a new setting needs a title there and nothing else.
+- **One main action per screen**, registered with `useMainAction`. Don't add key
+  handling for Space or Enter to a component.
+- **Only `practiceClock.ts` logs practice time**, so nothing is counted twice.
+- **Check Firefox as well as Chromium** when touching audio, keys or recording.
 - **New dependencies need a reason** written in the pull request or commit message.
 
 ## Dependencies and why

@@ -51,3 +51,7 @@ why the exercises work the way they do.
 | `src/theme.css`       | the look I use in all my projects    |
 
 No songs are included, only one short study of my own.
+
+## License
+
+[MIT](LICENSE)

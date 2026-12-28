@@ -1,17 +1,17 @@
 export interface TakeLike {
   id: number;
-  /** Marked by the player; unmarked takes are undefined. */
+  /** marked by the player; unmarked takes are undefined. */
   clean?: boolean;
   speed?: number;
 }
 
-/** Takes shorter than this are a false start, not a take. */
+/** takes shorter than this are a false start, not a take. */
 export const MIN_TAKE_SEC = 2;
-/** Stopping part-way through a whole song still keeps a take of this length. */
+/** stopping part-way through a whole song still keeps a take of this length. */
 export const MIN_PARTIAL_SEC = 15;
 
 /**
- * Every pass is recorded, so old ones have to go. Kept per section: the first take, to
+ * every pass is recorded, so old ones have to go. kept per section: the first take, to
  * hear how far it has come, the fastest clean one, and the latest few.
  * `takes` is oldest first; returns the ids to delete.
  */

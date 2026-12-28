@@ -89,7 +89,7 @@
   .sq {
     height: 1.75rem;
     border: none;
-    border-radius: var(--r-mark);
+    border-radius: 0;
     padding: 0;
     cursor: default;
   }
@@ -99,11 +99,11 @@
   }
   .sq.empty {
     background: transparent;
-    box-shadow: inset 0 0 0 1px var(--rule-soft);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .bin {
     font-size: 12px;
-    color: var(--ink-2);
+    color: var(--ink-soft);
     text-align: center;
   }
   .readout {
@@ -111,7 +111,7 @@
     margin-top: 0.5rem;
   }
   .legend {
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   .ramp {
     display: inline-block;

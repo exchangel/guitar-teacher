@@ -28,7 +28,7 @@ export interface PlannerInput {
   tomorrowFirst?: BlockKind | null;
 }
 
-/** Longest-unpracticed section first (never practiced comes first), then the slowest. */
+/** longest-unpracticed section first (never practiced comes first), then the slowest. */
 export function pickSection(sections: readonly SongSectionRef[]): SongSectionRef | null {
   const sorted = [...sections].sort((a, b) => {
     const da = a.lastPracticed ?? '';

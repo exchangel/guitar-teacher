@@ -14,7 +14,7 @@ import type {
   TheoryAnswer,
 } from './models';
 
-/** Small domain helpers so screens never talk to IndexedDB directly. */
+/** small domain helpers so screens never talk to IndexedDB directly. */
 
 export async function getKV<T>(key: string, fallback: T): Promise<T> {
   const row = await db.kv.get(key);
@@ -25,7 +25,7 @@ export async function setKV(key: string, value: unknown): Promise<void> {
   await db.kv.put({ key, value });
 }
 
-/** Adds practice time to today's total for an area. */
+/** adds practice time to today's total for an area. */
 export async function logPractice(area: BlockKind | 'free', seconds: number): Promise<void> {
   if (seconds < 1) return;
   const day = dayOf();
@@ -87,7 +87,7 @@ export async function deviceProfile(label: string): Promise<DeviceProfile | unde
   return db.devices.get(label);
 }
 
-/** Total latency to subtract from onsets for a device. */
+/** total latency to subtract from onsets for a device. */
 export function deviceOffsetSec(p: DeviceProfile | undefined): number {
   return p ? (p.latencyMs + p.manualOffsetMs) / 1000 : 0;
 }
@@ -100,7 +100,7 @@ export async function getSong(id: number): Promise<Song | undefined> {
   return db.songs.get(id);
 }
 
-/** Saves a song and returns its id. */
+/** saves a song and returns its id. */
 export async function saveSong(song: Song): Promise<number> {
   return (await db.songs.put(song))!;
 }
@@ -129,12 +129,12 @@ async function pruneTakes(songId: number, sectionId: string | undefined): Promis
   await db.recordings.bulkDelete(takesToDrop(takes.map((r) => ({ ...r, id: r.id! }))));
 }
 
-/** Records how a take went, or clears the mark. */
+/** records how a take went, or clears the mark. */
 export async function markRecording(id: number, clean: boolean | undefined): Promise<void> {
   await db.recordings.update(id, { clean });
 }
 
-/** Newest first. */
+/** newest first. */
 export async function recordingsOf(kind: RecordingKind, songId?: number): Promise<RecordingRow[]> {
   const rows =
     songId === undefined

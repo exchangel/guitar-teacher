@@ -19,7 +19,7 @@ export function clickBuffer(level: ClickLevel, sound: ClickSound): AudioBuffer {
   return b;
 }
 
-/** Plucked note; `muted` gives the short chuck used for rhythm playback. */
+/** plucked note; `muted` gives the short chuck used for rhythm playback. */
 export function noteBuffer(midi: number, muted = false): AudioBuffer {
   const key = `${midi}:${muted}`;
   let b = noteCache.get(key);
@@ -38,7 +38,7 @@ export interface Sound {
   gain: number;
 }
 
-/** Starts one buffer at an exact context time through `dest`. */
+/** starts one buffer at an exact context time through `dest`. */
 export function playAt(s: Sound, dest: AudioNode): AudioBufferSourceNode {
   const c = audioContext();
   const src = c.createBufferSource();
@@ -51,7 +51,7 @@ export function playAt(s: Sound, dest: AudioNode): AudioBufferSourceNode {
   return src;
 }
 
-/** A sustained drone (tonic + fifth) for ear training and improvising. */
+/** a sustained drone (tonic + fifth) for ear training and improvising. */
 export function startDrone(midi: number, volume = 0.15): () => void {
   const c = audioContext();
   const out = c.createGain();

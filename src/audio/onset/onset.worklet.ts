@@ -1,7 +1,7 @@
 // AudioWorklet globals are declared in worklet-globals.d.ts.
 import { OnsetDetector } from './detector';
 
-/** Messages to the main thread. Times are in AudioContext seconds. */
+/** messages to the main thread. times are in AudioContext seconds. */
 export type WorkletMessage =
   { type: 'onset'; time: number; strength: number } | { type: 'level'; rms: number; peak: number };
 

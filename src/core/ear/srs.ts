@@ -1,6 +1,6 @@
 import { pickWeighted, type Rng } from '../util/rng';
 
-/** Leitner-style spaced repetition: missed items return to box 1 and come up more often. */
+/** leitner-style spaced repetition: missed items return to box 1 and come up more often. */
 export interface SrsItem {
   id: string;
   box: number;
@@ -16,7 +16,7 @@ export function weight(box: number): number {
   return 2 ** (MAX_BOX - box);
 }
 
-/** Picks the next item; avoids repeating the previous one when there is a choice. */
+/** picks the next item; avoids repeating the previous one when there is a choice. */
 export function nextItem<T extends SrsItem>(items: readonly T[], rng: Rng, previousId?: string): T {
   const pool = items.length > 1 ? items.filter((i) => i.id !== previousId) : items;
   if (pool.length === 0) throw new Error('No items to review');
@@ -28,12 +28,12 @@ export function nextItem<T extends SrsItem>(items: readonly T[], rng: Rng, previ
   ]!;
 }
 
-/** Items still being learned (box 1–2): what the daily plan counts as due. */
+/** items still being learned (box 1–2): what the daily plan counts as due. */
 export function dueCount(items: readonly SrsItem[]): number {
   return items.filter((i) => i.box <= 2).length;
 }
 
-/** Accuracy over the last `window` answers; null until there are enough answers. */
+/** accuracy over the last `window` answers; null until there are enough answers. */
 export function recentAccuracy(answers: readonly boolean[], window: number): number | null {
   if (answers.length < window) return null;
   const recent = answers.slice(-window);

@@ -3,7 +3,7 @@ import type { DeviceProfile } from '../../data/models';
 import { deviceProfile } from '../../data/repo';
 import { settings } from '../../settings/store.svelte';
 
-/** The one open guitar input, shared by every screen that listens. */
+/** the one open guitar input, shared by every screen that listens. */
 export const audioState = $state<{
   input: InputHandle | null;
   profile: DeviceProfile | null;

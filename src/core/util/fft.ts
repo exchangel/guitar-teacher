@@ -1,4 +1,4 @@
-/** Radix-2 FFT for real input, returning magnitudes. Allocates once per size. */
+/** radix-2 FFT for real input, returning magnitudes. allocates once per size. */
 export class Fft {
   readonly size: number;
   private readonly re: Float64Array;
@@ -27,7 +27,7 @@ export class Fft {
     }
   }
 
-  /** Writes |X[k]| for k = 0..size/2 into `out` (length size/2 + 1). */
+  /** writes |X[k]| for k = 0..size/2 into `out` (length size/2 + 1). */
   magnitudes(input: ArrayLike<number>, out: Float32Array): void {
     const { size, re, im, cos, sin, rev } = this;
     for (let i = 0; i < size; i++) {

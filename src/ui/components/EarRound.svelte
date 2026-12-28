@@ -9,7 +9,7 @@
   const home = $derived(prettyNote(t.tonic));
 </script>
 
-<!-- One round from left to right: the chords, the note, your answer. -->
+<!-- one round from left to right: the chords, the note, your answer. -->
 <ol class="round">
   <li class:now={t.phase === 'key'} class:past={at > 1}>
     <h3>The key</h3>
@@ -53,18 +53,18 @@
     list-style: none;
     margin: 0 0 1.5rem;
     padding: 0;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--surface);
   }
   li {
     min-height: 9.5rem;
     padding: 0.9rem 1.1rem;
     border-top: 3px solid transparent;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   li + li {
-    border-left: 1px solid var(--rule);
+    border-left: 1px solid var(--line);
   }
   li.now {
     border-top-color: var(--early);
@@ -88,9 +88,9 @@
   .mystery {
     min-width: 2.6rem;
     padding: 0.25rem 0.5rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
-    font-weight: 650;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-weight: 500;
     text-align: center;
   }
   .mystery {
@@ -111,7 +111,7 @@
     }
     li + li {
       border-left: none;
-      border-top-color: var(--rule);
+      border-top-color: var(--line);
     }
   }
 </style>

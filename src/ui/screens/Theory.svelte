@@ -33,7 +33,7 @@
   }
 </script>
 
-<header class="row head">
+<header class="flow head">
   <h1>Theory</h1>
   <select value={unitId} aria-label="Unit" onchange={(e) => selectUnit(e.currentTarget.value)}>
     {#each theoryUnits as u (u.id)}<option value={u.id}>{u.id} {u.title}</option>{/each}

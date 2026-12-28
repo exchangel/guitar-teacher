@@ -7,7 +7,7 @@ export interface CleanThresholds {
   maxExtraRate: number;
 }
 
-/** Reasons an attempt is not clean; empty means clean. */
+/** reasons an attempt is not clean; empty means clean. */
 export function cleanIssues(m: Metrics, t: CleanThresholds): string[] {
   const issues: string[] = [];
   if (m.hitRate < t.minHitRate) issues.push(`Hit ${Math.round(m.hitRate * 100)}% of notes`);

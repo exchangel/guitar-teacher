@@ -7,11 +7,11 @@ export type Quality = 'major' | 'minor';
 interface Template {
   name: ShapeName;
   rootString: number;
-  /** Fret offsets per string (low → high) relative to the root fret; null = not played. */
+  /** fret offsets per string (low → high) relative to the root fret; null = not played. */
   offsets: (number | null)[];
 }
 
-// Open-position chord shapes, written relative to the root on `rootString`.
+// open-position chord shapes, written relative to the root on `rootString`.
 const MAJOR: Template[] = [
   { name: 'C', rootString: 1, offsets: [null, 0, -1, -3, -2, -3] },
   { name: 'A', rootString: 1, offsets: [null, 0, 2, 2, 2, 0] },
@@ -35,7 +35,7 @@ export interface ShapeVoicing {
   maxFret: number;
 }
 
-/** Root frets for a shape template: the lowest playable one, then every octave up to `frets`. */
+/** root frets for a shape template: the lowest playable one, then every octave up to `frets`. */
 function rootFrets(tuning: Tuning, t: Template, rootChroma: number, frets: number): number[] {
   const open = positionAt(tuning, t.rootString, 0).chroma;
   let base = (((rootChroma - open) % 12) + 12) % 12;
@@ -47,7 +47,7 @@ function rootFrets(tuning: Tuning, t: Template, rootChroma: number, frets: numbe
   return out;
 }
 
-/** All CAGED voicings of a major or minor chord, ordered up the neck. Assumes standard tuning. */
+/** all CAGED voicings of a major or minor chord, ordered up the neck. assumes standard tuning. */
 export function cagedShapes(
   tuning: Tuning,
   root: string,
@@ -69,14 +69,14 @@ export function cagedShapes(
   return out.sort((a, b) => a.minFret - b.minFret || a.maxFret - b.maxFret);
 }
 
-/** Shapes that lie fully inside a fret range (region lock). */
+/** shapes that lie fully inside a fret range (region lock). */
 export function shapesInRange(shapes: ShapeVoicing[], lo: number, hi: number): ShapeVoicing[] {
   return shapes.filter((s) => s.minFret >= lo && s.maxFret <= hi);
 }
 
 const key = (p: { string: number; fret: number }) => `${p.string}:${p.fret}`;
 
-/** Positions shared by neighboring shapes: the notes that connect them. */
+/** positions shared by neighboring shapes: the notes that connect them. */
 export function sharedPositions(shapes: ShapeVoicing[]): Set<string> {
   const shared = new Set<string>();
   for (let i = 1; i < shapes.length; i++) {
@@ -86,7 +86,7 @@ export function sharedPositions(shapes: ShapeVoicing[]): Set<string> {
   return shared;
 }
 
-/** Scale positions around a shape (one fret either side): the connected scale box. */
+/** scale positions around a shape (one fret either side): the connected scale box. */
 export function scaleBox(
   shape: ShapeVoicing,
   scaleChromas: readonly number[],

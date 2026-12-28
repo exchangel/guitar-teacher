@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { estimateKey, shapeKey } from './keyFinder';
 
-/** Pitch-class weights from notes and how long each sounds. */
+/** pitch-class weights from notes and how long each sounds. */
 function weights(notes: Record<number, number>): number[] {
   return Array.from({ length: 12 }, (_, i) => notes[i] ?? 0);
 }
 const rotate = (w: number[], by: number) => w.map((_, i) => w[(i - by + 12) % 12]!);
 
-// A melody in C major: tonic and fifth sound longest.
+// a melody in C major: tonic and fifth sound longest.
 const C_MAJOR = weights({ 0: 8, 2: 3, 4: 5, 5: 3, 7: 6, 9: 3, 11: 2 });
-// The same notes centred on A: A and E long, with the raised G# of the dominant.
+// the same notes centred on a: a and E long, with the raised G# of the dominant.
 const A_MINOR = weights({ 9: 8, 11: 3, 0: 5, 2: 3, 4: 6, 5: 2, 7: 1, 8: 2 });
 
 describe('key estimate', () => {

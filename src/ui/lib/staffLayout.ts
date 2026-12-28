@@ -1,17 +1,17 @@
 import type { BarNotation } from '../../core/rhythm/notation';
 
-/** Staff space in SVG units; the music font is four spaces to the em. */
+/** staff space in SVG units; the music font is four spaces to the em. */
 export const SP = 8;
-/** Width of a quarter note; spacing is proportional to time so hits line up. */
+/** width of a quarter note; spacing is proportional to time so hits line up. */
 export const U = 112;
 const PAD_L = 20;
 const PAD_R = 12;
-/** Room for the clef and time signature at the start of each line. */
+/** room for the clef and time signature at the start of each line. */
 export const LEFT = 46;
-/** Half the width of a notehead. */
+/** half the width of a notehead. */
 export const HEAD = 4.7;
 
-/** Vertical positions: stems up, noteheads in the third space, as on a snare line. */
+/** vertical positions: stems up, noteheads in the third space, as on a snare line. */
 export const Y = {
   tuplet: 7,
   stemTop: 12,
@@ -31,15 +31,16 @@ export interface StaffLayout {
   perRow: number;
   barWidth: number;
   width: number;
-  /** Bar indexes on each line. */
+  /** bar indexes on each line. */
   rows: number[][];
   barX(bar: number): number;
   /** x of a time (quarter notes from the bar line) in a bar. */
   x(bar: number, q: number): number;
 }
 
-export function staffLayout(barLength: number, bars: number): StaffLayout {
-  const perRow = barLength <= 4 ? 2 : 1;
+/** on a narrow screen every bar gets its own line, otherwise the notes are too small to read. */
+export function staffLayout(barLength: number, bars: number, narrow = false): StaffLayout {
+  const perRow = barLength <= 4 && !narrow ? 2 : 1;
   const barWidth = PAD_L + barLength * U + PAD_R;
   const rows = Array.from({ length: Math.ceil(bars / perRow) }, (_, r) =>
     Array.from({ length: Math.min(perRow, bars - r * perRow) }, (_, i) => r * perRow + i),
@@ -61,7 +62,7 @@ export interface Tie {
   x2: number;
 }
 
-/** Tie curves per line; a tie over a line break is drawn as two halves. */
+/** tie curves per line; a tie over a line break is drawn as two halves. */
 export function tiesOf(bars: BarNotation[], l: StaffLayout): Tie[] {
   const notes = bars.flatMap((b, bar) =>
     b.symbols

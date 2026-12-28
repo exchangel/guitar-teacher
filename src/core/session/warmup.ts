@@ -3,24 +3,24 @@ import { getTuning, openMidi, spell } from '../theory/fretboard';
 import { daysBetween } from '../util/date';
 
 /**
- * Finger orders for the one-finger-per-fret exercise. Changing the order each day
+ * finger orders for the one-finger-per-fret exercise. changing the order each day
  * keeps the hands from running on autopilot and works every finger pair.
  */
 export const FINGER_ORDERS = ['1234', '1324', '1243', '2143', '1342', '1423', '2413', '1432'];
 
-/** Notes per click: every warm-up is written in 8ths. */
+/** notes per click: every warm-up is written in 8ths. */
 export const NOTES_PER_BEAT = 2;
 export const BEATS_PER_BAR = 4;
 export const NOTES_PER_BAR = NOTES_PER_BEAT * BEATS_PER_BAR;
 
 const dayIndex = (day: string, n: number) => ((daysBetween('2024-01-01', day) % n) + n) % n;
 
-/** The finger order for a day: a new one each day, in a fixed cycle. */
+/** the finger order for a day: a new one each day, in a fixed cycle. */
 export function orderForDay(day: string): string {
   return FINGER_ORDERS[dayIndex(day, FINGER_ORDERS.length)]!;
 }
 
-/** Today's exercises: always the first (easiest) one, then others that rotate by day. */
+/** today's exercises: always the first (easiest) one, then others that rotate by day. */
 export function routineForDay<T>(day: string, all: readonly T[], count = 4): T[] {
   const [first, ...rest] = all;
   if (first === undefined) return [];
@@ -36,18 +36,18 @@ export interface TabNote {
   /** 0 = lowest string. */
   string: number;
   fret: number;
-  /** Fretting finger, or 0 for exercises written in plain frets. */
+  /** fretting finger, or 0 for exercises written in plain frets. */
   finger: number;
-  /** Hammer-on or pull-off: sounds without the pick. */
+  /** hammer-on or pull-off: sounds without the pick. */
   slur?: 'h' | 'p';
-  /** Chord starting here. */
+  /** chord starting here. */
   chord?: string;
 }
 
 const TOKEN = /^([1-6])\.([hp]?)([0-9a-d])$/;
 
 /**
- * Reads an exercise's tab. Tokens are `string.finger` (string 6 = low E); `h` and `p`
+ * reads an exercise's tab. tokens are `string.finger` (string 6 = low E); `h` and `p`
  * mark hammer-ons and pull-offs, and a–d stand for the fingers of the day's order.
  * `open` exercises give frets instead of fingers.
  */
@@ -73,7 +73,7 @@ export function warmupNotes(ex: WarmupExercise, startFret: number, order: string
 
 export const noteMidi = (n: TabNote): number => openMidi(getTuning('standard'), n.string) + n.fret;
 
-/** "A minor pentatonic" for scale exercises at this start fret, else null. */
+/** "a minor pentatonic" for scale exercises at this start fret, else null. */
 export function scaleName(ex: WarmupExercise, startFret: number): string | null {
   const m = ex.root && TOKEN.exec(ex.root);
   if (!m || !ex.scale) return null;
@@ -86,16 +86,16 @@ export function scaleName(ex: WarmupExercise, startFret: number): string | null 
 }
 
 export interface Segment {
-  /** Index into the routine. */
+  /** index into the routine. */
   index: number;
-  /** Beats from the first click; the bar before `from` is the lead-in. */
+  /** beats from the first click; the bar before `from` is the lead-in. */
   from: number;
   to: number;
   notes: number;
 }
 
 /**
- * Lays a routine out on one unbroken click: a lead-in bar, then whole passes of each
+ * lays a routine out on one unbroken click: a lead-in bar, then whole passes of each
  * exercise until it has run for about `seconds`.
  */
 export function routineTimeline(
@@ -115,13 +115,13 @@ export function routineTimeline(
 
 export interface RoutinePosition {
   segment: Segment;
-  /** Note being played, or null during the lead-in. */
+  /** note being played, or null during the lead-in. */
   note: number | null;
-  /** Beats until the exercise starts (0 once it runs). */
+  /** beats until the exercise starts (0 once it runs). */
   leadIn: number;
 }
 
-/** Where the routine is at a beat; null once it is over. */
+/** where the routine is at a beat; null once it is over. */
 export function routineAt(timeline: readonly Segment[], beat: number): RoutinePosition | null {
   const segment = timeline.find((s) => beat < s.to);
   if (!segment) return null;

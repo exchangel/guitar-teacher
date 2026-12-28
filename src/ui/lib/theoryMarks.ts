@@ -40,7 +40,7 @@ function scaleLabel(n: ScaleNote, kind: LabelKind): string {
   return '';
 }
 
-/** Labels relative to a chord root: degrees and intervals of the chord, not the key. */
+/** labels relative to a chord root: degrees and intervals of the chord, not the key. */
 function chordLabel(chroma: number, root: number, names: string[], kind: LabelKind): string {
   if (kind === 'note') return prettyNote(spell(chroma, names));
   if (kind === 'degree') return prettyDegree(semitoneDegree(chroma - root));
@@ -50,7 +50,7 @@ function chordLabel(chroma: number, root: number, names: string[], kind: LabelKi
 
 const rootOf = (c: DiatonicChord) => Note.chroma(c.notes[0] ?? '') ?? 0;
 
-/** The scale, with the mode's color note ringed; or a chord's tones over the dimmed scale. */
+/** the scale, with the mode's color note ringed; or a chord's tones over the dimmed scale. */
 export function scaleMarks(i: MarkInput): Mark[] {
   const scale = scaleNotes(i.tonic, i.scaleId);
   const names = [...(i.chord?.notes ?? []), ...scale.map((n) => n.name)];
@@ -82,7 +82,7 @@ export interface CagedView {
 
 /**
  * CAGED shapes of a major or minor chord, each with its scale box dimmed behind it.
- * Notes shared by neighboring shapes are ringed: they are where the shapes connect.
+ * notes shared by neighboring shapes are ringed: they are where the shapes connect.
  */
 export function cagedMarks(i: MarkInput): CagedView | null {
   if (!i.chord) return null;

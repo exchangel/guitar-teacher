@@ -4,7 +4,7 @@ import { defaultSettings, SettingsSchema, type Settings } from './schema';
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Keeps every valid field of a group; invalid or unknown fields fall back to defaults. */
+/** keeps every valid field of a group; invalid or unknown fields fall back to defaults. */
 function parseGroup(schema: ZodType, defaults: Obj, raw: unknown): Obj {
   const full = schema.safeParse(raw);
   if (full.success) return full.data as Obj;
@@ -18,7 +18,7 @@ function parseGroup(schema: ZodType, defaults: Obj, raw: unknown): Obj {
   return acc;
 }
 
-/** Parses stored settings, tolerating old or partly invalid data. */
+/** parses stored settings, tolerating old or partly invalid data. */
 export function parseSettings(raw: unknown): Settings {
   const defaults = defaultSettings() as unknown as Record<string, Obj>;
   const out: Record<string, Obj> = {};

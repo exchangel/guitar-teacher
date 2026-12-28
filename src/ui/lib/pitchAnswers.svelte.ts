@@ -3,8 +3,8 @@ import { settings } from '../../settings/store.svelte';
 import { ensureInput } from './audioState.svelte';
 
 /**
- * Listens for answers played on the guitar while the setting is on. The choice is
- * shared by every drill and remembered. Call it while a component sets up.
+ * listens for answers played on the guitar while the setting is on. the choice is
+ * shared by every drill and remembered. call it while a component sets up.
  */
 export function listenForAnswers(onNote: (n: StableNote) => void): void {
   $effect(() => {

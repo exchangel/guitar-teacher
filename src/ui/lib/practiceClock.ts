@@ -14,19 +14,19 @@ const AREAS: Partial<Record<Screen, BlockKind>> = {
   ear: 'ear',
   theory: 'theory',
 };
-/** Input level that means someone is playing, not hum or room noise. */
+/** input level that means someone is playing, not hum or room noise. */
 const PLAYING_RMS = 0.01;
 const SAVE_EVERY_MS = 15_000;
 
 const clock = new PracticeClock<BlockKind>((area, seconds) => void logPractice(area, seconds));
 
-/** Marks the player as present, for sounds the app's own engine doesn't play. */
+/** marks the player as present, for sounds the app's own engine doesn't play. */
 export const touchPractice = () => clock.touch(performance.now());
 
-/** What is being practised on this screen; the song list is not practice. */
+/** what is being practised on this screen; the song list is not practice. */
 const area = () => (route.screen === 'songs' && !route.param ? null : AREAS[route.screen]) ?? null;
 
-/** The only place practice time is counted, so nothing is logged twice. */
+/** the only place practice time is counted, so nothing is logged twice. */
 export function runPracticeClock(): () => void {
   const flush = () => clock.flush();
   const tick = setInterval(() => {

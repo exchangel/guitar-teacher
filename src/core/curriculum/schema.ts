@@ -5,12 +5,12 @@ export const RhythmUnitSchema = z.object({
   title: z.string(),
   summary: z.string(),
   meters: z.array(z.string()).min(1),
-  /** New cells this unit introduces. */
+  /** new cells this unit introduces. */
   cells: z.array(z.string()).min(1),
-  /** Units whose cells are mixed in for review. */
+  /** units whose cells are mixed in for review. */
   review: z.array(z.string()).default([]),
   feel: z.enum(['straight', 'swing']).default('straight'),
-  /** Allowed subdivisions; e.g. keeps 3-slot cells from becoming triplets in 3/4. */
+  /** allowed subdivisions; e.g. keeps 3-slot cells from becoming triplets in 3/4. */
   grids: z.array(z.enum(['8th', '16th', 'triplet'])).default(['8th', '16th', 'triplet']),
   targetBpm: z.number().int().positive(),
 });
@@ -36,7 +36,7 @@ export const EarStageSchema = z.object({
   id: z.string(),
   title: z.string(),
   mode: z.enum(['major', 'minor']),
-  /** Scale degrees relative to the tonic, e.g. "1", "5", "b3", "#4". */
+  /** scale degrees relative to the tonic, e.g. "1", "5", "b3", "#4". */
   degrees: z.array(z.string()).min(2),
 });
 
@@ -45,16 +45,16 @@ export const EarContentSchema = z.object({ stages: z.array(EarStageSchema).min(1
 export const WarmupExerciseSchema = z.object({
   id: z.string(),
   title: z.string(),
-  /** What it is good for. */
+  /** what it is good for. */
   trains: z.string(),
   tip: z.string(),
-  /** One 4/4 bar of 8ths per entry; see `warmupNotes` for the notation. */
+  /** one 4/4 bar of 8ths per entry; see `warmupNotes` for the notation. */
   bars: z.array(z.string()).min(1),
-  /** Written in plain frets, so it does not move with the start fret. */
+  /** written in plain frets, so it does not move with the start fret. */
   open: z.boolean().default(false),
-  /** Chord names, one per bar. */
+  /** chord names, one per bar. */
   chords: z.array(z.string()).optional(),
-  /** Tab token of the scale's root, and the scale's name. */
+  /** tab token of the scale's root, and the scale's name. */
   root: z.string().optional(),
   scale: z.string().optional(),
 });

@@ -17,15 +17,15 @@ import { prettyNote } from './format';
 
 export type StringSet = 'low' | 'all';
 
-/** Right answers move on after a glance; the last note may still ring that long. */
+/** right answers move on after a glance; the last note may still ring that long. */
 const GLANCE_SEC = 0.9;
 const RINGING_MS = 350;
 
-/** "Find the note": answer by clicking the fretboard or playing the note. */
+/** "find the note": answer by clicking the fretboard or playing the note. */
 export class NoteQuiz {
   question = $state<NoteQuestion | null>(null);
   answered = $state<'right' | 'wrong' | null>(null);
-  /** What went wrong, so a miss teaches something. */
+  /** what went wrong, so a miss teaches something. */
   feedback = $state('');
   marks = $state<Mark[]>([]);
   correct = $state(0);
@@ -75,11 +75,11 @@ export class NoteQuiz {
     this.record(ok, { string, fret, kind: ok ? 'hit' : 'miss', label: name });
   }
 
-  /** A played note counts if it is the right pitch class and playable on the asked string. */
+  /** a played note counts if it is the right pitch class and playable on the asked string. */
   heard(midi: number): void {
     const q = this.question;
     if (!q || performance.now() - this.askedAt < RINGING_MS) return;
-    // After a miss, playing the right note is the best reason to go on.
+    // after a miss, playing the right note is the best reason to go on.
     if (this.answered === 'wrong' && midi % 12 === q.chroma && settings.flow.keepGoing)
       return this.countdown.start(GLANCE_SEC, () => this.next());
     if (this.answered) return;
@@ -89,7 +89,7 @@ export class NoteQuiz {
     this.record(ok, { string: q.string, fret, kind: ok ? 'hit' : 'miss', label: '' });
   }
 
-  /** Gives up on the question: shows the answer and counts it as a miss. */
+  /** gives up on the question: shows the answer and counts it as a miss. */
   reveal(): void {
     if (this.question && !this.answered) this.record(false, null);
   }
@@ -108,7 +108,7 @@ export class NoteQuiz {
     }
     this.answered = ok ? 'right' : 'wrong';
     void addTheoryAnswer({ drill: 'note', item: q.note, correct: ok, seconds: ms / 1000 });
-    // Reveal every place the note sits on that string, so a miss still teaches.
+    // reveal every place the note sits on that string, so a miss still teaches.
     const reveal = findNote(this.tuning(), q.chroma, this.frets(), q.string).map((p): Mark => ({
       string: p.string,
       fret: p.fret,

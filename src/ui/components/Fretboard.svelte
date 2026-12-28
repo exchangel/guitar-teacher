@@ -17,9 +17,9 @@
     frets: number;
     capo?: number;
     marks: Mark[];
-    /** Highlighted fret range (region lock). */
+    /** highlighted fret range (region lock). */
     range?: [number, number] | null;
-    /** A string to pick out (a drill asking about it); the others dim. */
+    /** a string to pick out (a drill asking about it); the others dim. */
     focusString?: number | null;
     onpick?: (string: number, fret: number) => void;
   }
@@ -34,14 +34,14 @@
   }: Props = $props();
 
   const W = 1000;
-  /** String names sit in a gutter left of the open-string column. */
+  /** string names sit in a gutter left of the open-string column. */
   const GUTTER = 22;
   const OPEN = GUTTER + 42;
   const TOP = 22;
   const GAP = 30;
   const n = $derived(tuning.strings.length);
   const H = $derived(TOP * 2 + GAP * (n - 1));
-  // Fret spacing shrinks up the neck like a real guitar (scaled to fit).
+  // fret spacing shrinks up the neck like a real guitar (scaled to fit).
   const wire = $derived.by(() => {
     const raw = Array.from({ length: frets + 1 }, (_, f) => 1 - 2 ** (-f / 12));
     const scale = (W - OPEN - 10) / raw[frets]!;
@@ -50,7 +50,7 @@
   const fx = (f: number) => (f === 0 ? (GUTTER + OPEN) / 2 : (wire[f - 1]! + wire[f]!) / 2);
   const sy = (s: number) => TOP + (n - 1 - s) * GAP;
   const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
-  /** Guitarists write the top string in lower case when both E strings share a name. */
+  /** guitarists write the top string in lower case when both E strings share a name. */
   const openName = (i: number) => {
     const name = Note.pitchClass(tuning.strings[i] ?? '');
     const lowest = Note.pitchClass(tuning.strings[0] ?? '');
@@ -148,7 +148,7 @@
 </div>
 
 <style>
-  /* Narrow screens scroll the neck instead of shrinking it past reading size. */
+  /* narrow screens scroll the neck instead of shrinking it past reading size. */
   .scroll {
     overflow-x: auto;
   }
@@ -183,7 +183,7 @@
   .fret-no,
   .open {
     font-size: 13px;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
     text-anchor: middle;
   }
   .open {
@@ -205,7 +205,7 @@
   }
   .open.focus {
     fill: var(--ink);
-    font-weight: 700;
+    font-weight: 500;
   }
   .hitbox {
     fill: transparent;
@@ -216,7 +216,7 @@
   }
   .mark text {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 500;
     text-anchor: middle;
   }
   .mark circle {
@@ -250,7 +250,7 @@
     fill: var(--clean);
   }
   .miss circle {
-    fill: var(--miss);
+    fill: var(--warn);
   }
   .ring circle {
     stroke: var(--late);

@@ -24,7 +24,7 @@
     stop: () => s.stop(),
     anywhere: () => s.ready,
   });
-  // The score engine makes its own sound, so the practice clock has to be told.
+  // the score engine makes its own sound, so the practice clock has to be told.
   $effect(() => {
     if (!s.playing) return;
     const id = setInterval(touchPractice, 5000);
@@ -56,7 +56,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<header class="row head">
+<header class="flow head">
   <div>
     <a href="#/songs" class="quiet small">All songs</a>
     <h1>{s.info?.title ?? s.song?.title ?? 'Loading'}</h1>
@@ -78,12 +78,12 @@
 
 {#if s.error}<p class="bad">{s.error}</p>{/if}
 
-<div class="transport row">
-  <button class="btn primary" disabled={!s.ready} onclick={() => s.playPause()}>
+<div class="transport flow">
+  <button class="btn" disabled={!s.ready} onclick={() => s.playPause()}>
     {s.playing ? 'Pause' : 'Play'}
   </button>
-  <button class="btn" disabled={!s.ready} onclick={() => s.stop()}>Stop</button>
-  <label class="row speed">
+  <button class="btn ghost small" disabled={!s.ready} onclick={() => s.stop()}>Stop</button>
+  <label class="flow speed">
     Speed
     <input
       type="range"
@@ -120,19 +120,19 @@
 {#if s.song}
   <SongSections session={s} bars={s.info?.bars ?? 0} />
 
-  <div class="row full">
+  <div class="flow full">
     <span>
       Whole song{best ? `: best full run at ${best}%` : ''}.
     </span>
     {#if s.looping}
-      <button class="btn" onclick={() => s.loopSection(null)}>Play whole song</button>
+      <button class="btn ghost small" onclick={() => s.loopSection(null)}>Play whole song</button>
     {:else}
-      <button class="btn" onclick={() => void s.markFullRun()}>
+      <button class="btn ghost small" onclick={() => void s.markFullRun()}>
         Played it through at {s.speed}%
       </button>
       {#if s.lastRun}
         <span class="ok small">Saved a full run at {s.lastRun.speed}%.</span>
-        <button class="btn link" onclick={() => void s.undoFullRun()}>Undo</button>
+        <button class="link" onclick={() => void s.undoFullRun()}>Undo</button>
       {/if}
     {/if}
   </div>
@@ -158,7 +158,7 @@
     margin-top: 1.25rem;
     padding: 0.75rem 0;
     background: var(--paper);
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
   .speed input {
     width: 10rem;
@@ -173,8 +173,8 @@
     margin-top: 0.5rem;
     max-height: 70vh;
     overflow: auto;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: #fff;
   }
   .score {
@@ -189,7 +189,7 @@
     background: #2f64c8;
     width: 3px;
   }
-  /* Opacity on the layer, so overlapping pieces of the selection don't darken. */
+  /* opacity on the layer, so overlapping pieces of the selection don't darken. */
   .score :global(.at-selection) {
     opacity: 0.16;
   }

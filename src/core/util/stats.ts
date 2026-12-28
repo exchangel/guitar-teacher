@@ -5,7 +5,7 @@ export function mean(xs: readonly number[]): number {
   return sum / xs.length;
 }
 
-/** Sample standard deviation (n - 1). Returns 0 for a single value. */
+/** sample standard deviation (n - 1). returns 0 for a single value. */
 export function sd(xs: readonly number[]): number {
   if (xs.length === 0) return NaN;
   if (xs.length === 1) return 0;

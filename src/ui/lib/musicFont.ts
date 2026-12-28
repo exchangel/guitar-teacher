@@ -1,6 +1,6 @@
 import fontUrl from '@coderline/alphatab/font/Bravura.woff2?url';
 
-/** SMuFL music font (Bravura, SIL OFL), shipped with alphaTab. One em is four staff spaces. */
+/** SMuFL music font (bravura, SIL OFL), shipped with alphaTab. one em is four staff spaces. */
 export const MUSIC_FONT = 'Music Glyphs';
 
 let loading: Promise<void> | null = null;
@@ -39,6 +39,6 @@ export const GLYPH = {
   doubleFlat: '\uE264',
 } as const;
 
-/** Time signature digits as SMuFL glyphs. */
+/** time signature digits as SMuFL glyphs. */
 export const timeSigGlyphs = (n: number) =>
   [...String(n)].map((d) => String.fromCharCode(0xe080 + Number(d))).join('');

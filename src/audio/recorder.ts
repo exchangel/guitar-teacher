@@ -13,7 +13,7 @@ function pickMimeType(): string {
   return types.find((t) => MediaRecorder.isTypeSupported(t)) ?? '';
 }
 
-/** Records a media stream until `stop()` is called. */
+/** records a media stream until `stop()` is called. */
 export function startRecording(stream: MediaStream): Recorder {
   const mimeType = pickMimeType();
   const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);

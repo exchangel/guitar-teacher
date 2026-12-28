@@ -3,7 +3,7 @@
   import { SettingsSchema } from './schema';
   import { settings } from './store.svelte';
 
-  /** The settings form, generated from the zod schema: add a setting there and it shows up here. */
+  /** the settings form, generated from the zod schema: add a setting there and it shows up here. */
   interface Field {
     type?: string;
     title?: string;
@@ -62,7 +62,7 @@
           {#each f.enum as v (v)}<option value={v}>{f.labels?.[v] ?? v}</option>{/each}
         </select>
       {:else if f.type === 'number' || f.type === 'integer'}
-        <div class="row">
+        <div class="flow">
           <input
             id={id(path)}
             type={isRange(f) ? 'range' : 'number'}
@@ -89,8 +89,8 @@
 {/snippet}
 
 {#each groups as [g, group] (g)}
-  <section class="section">
-    <h2>{group.title}</h2>
+  <details>
+    <summary><h2>{group.title}</h2></summary>
     <div class="fields">
       {#each Object.entries(group.properties ?? {}) as [k, f] (k)}
         {#if f.type === 'object'}
@@ -105,7 +105,7 @@
         {/if}
       {/each}
     </div>
-  </section>
+  </details>
 {/each}
 
 <style>
@@ -113,7 +113,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
     gap: 1.25rem 2.5rem;
-    margin-top: 1rem;
+    margin: 1rem 0 2rem;
   }
   .field {
     display: flex;
@@ -122,7 +122,7 @@
     max-width: 22rem;
   }
   .field > label:not(.check) {
-    font-weight: 600;
+    font-weight: 500;
     font-size: var(--t-14);
   }
   .check {
@@ -133,7 +133,7 @@
   fieldset {
     grid-column: 1 / -1;
     border: none;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--line);
     padding: 0.75rem 0 0;
     margin: 0;
     display: grid;
@@ -141,7 +141,7 @@
     gap: 1rem 1.5rem;
   }
   legend {
-    font-weight: 600;
+    font-weight: 500;
     padding-right: 0.5rem;
   }
   input[type='number'] {

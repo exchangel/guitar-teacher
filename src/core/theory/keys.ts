@@ -27,7 +27,7 @@ export function romanNumeral(degreeIndex: number, symbol: string, sevenths: bool
   return (lower ? base.toLowerCase() : base) + suffix(c.type, sevenths);
 }
 
-/** The seven chords of a key (natural minor for minor keys). */
+/** the seven chords of a key (natural minor for minor keys). */
 export function diatonicChords(tonic: string, mode: KeyMode, sevenths: boolean): DiatonicChord[] {
   const symbols =
     mode === 'major'
@@ -48,7 +48,7 @@ export function diatonicChords(tonic: string, mode: KeyMode, sevenths: boolean):
   });
 }
 
-/** Sharps (positive) or flats (negative) in the key signature. */
+/** sharps (positive) or flats (negative) in the key signature. */
 export function keyAlteration(tonic: string, mode: KeyMode): number {
   return mode === 'major' ? Key.majorKey(tonic).alteration : Key.minorKey(tonic).alteration;
 }
@@ -57,7 +57,7 @@ export function keyScale(tonic: string, mode: KeyMode): string[] {
   return mode === 'major' ? [...Key.majorKey(tonic).scale] : [...Key.minorKey(tonic).natural.scale];
 }
 
-/** The tonic triad's other mode: C major → A minor, A minor → C major. */
+/** the tonic triad's other mode: C major → a minor, a minor → C major. */
 export function relativeKey(tonic: string, mode: KeyMode): { tonic: string; mode: KeyMode } {
   return mode === 'major'
     ? { tonic: Key.majorKey(tonic).minorRelative, mode: 'minor' }

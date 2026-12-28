@@ -1,8 +1,8 @@
 /**
- * A cell is the rhythm inside one beat, written on a grid:
+ * a cell is the rhythm inside one beat, written on a grid:
  *   x = attack, - = rest (leading) or sustain (after an attack),
  *   _ = tie from the previous beat (leading only).
- * The number of characters sets the subdivision: in a quarter-note beat
+ * the number of characters sets the subdivision: in a quarter-note beat
  * 4 chars = 16ths, 3 = triplets, 2 = 8ths; in a dotted-quarter beat 3 = 8ths, 6 = 16ths.
  */
 export type Grid = '8th' | '16th' | 'triplet';
@@ -18,7 +18,7 @@ export function slotDuration(groupLength: number, cell: string): number {
   return groupLength / cell.length;
 }
 
-/** Subdivision a cell produces in a beat of the given length, or null if it doesn't fit. */
+/** subdivision a cell produces in a beat of the given length, or null if it doesn't fit. */
 export function gridOf(groupLength: number, cell: string): Grid | null {
   const d = slotDuration(groupLength, cell);
   if (Math.abs(d - 0.25) < EPS) return '16th';
@@ -41,12 +41,12 @@ export function startsWithTie(cell: string): boolean {
   return cell.startsWith('_');
 }
 
-/** True if a note is still sounding at the end of the cell (so the next cell may tie into it). */
+/** true if a note is still sounding at the end of the cell (so the next cell may tie into it). */
 export function endsSounding(cell: string): boolean {
   return cell.includes('x') || startsWithTie(cell);
 }
 
-/** Position names used for per-position statistics ("beat", "e", "and", "a", ...). */
+/** position names used for per-position statistics ("beat", "e", "and", "a", ...). */
 export function positionName(grid: Grid, slotIndex: number, slotCount: number): string {
   if (grid === 'triplet') return ['beat', 'trip', 'let'][slotIndex]!;
   if (grid === '8th')
@@ -61,7 +61,7 @@ export interface Segment {
   length: number;
 }
 
-/** Splits a cell into notes, rests and tied continuations, in slots. */
+/** splits a cell into notes, rests and tied continuations, in slots. */
 export function segments(cell: string): Segment[] {
   const out: Segment[] = [];
   let i = 0;

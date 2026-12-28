@@ -31,7 +31,7 @@
     askedAt = performance.now();
   }
 
-  /** Records an answer; an empty one means "show me". */
+  /** records an answer; an empty one means "show me". */
   function answer(option: string) {
     if (chosen !== null) return;
     chosen = option;
@@ -61,7 +61,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="row">
+<div class="flow">
   <label><input type="checkbox" bind:checked={anyKey} onchange={next} /> Any key</label>
   <label><input type="checkbox" bind:checked={v.sevenths} onchange={next} /> Sevenths</label>
   <span class="quiet small">
@@ -86,7 +86,7 @@
   {/each}
 </div>
 
-<!-- After a miss, the whole key in order shows where the chord sits. -->
+<!-- after a miss, the whole key in order shows where the chord sits. -->
 <ol class="key" class:hidden={chosen === null || chosen === question.answer}>
   {#each question.key as c (c.symbol)}
     <li class:target={c.roman === question.degree}>
@@ -96,8 +96,8 @@
   {/each}
 </ol>
 
-<div class="row foot">
-  <button class="btn" onclick={showAnswerOrNext}>
+<div class="flow foot">
+  <button class="btn ghost small" onclick={showAnswerOrNext}>
     {chosen === null ? 'Show me' : 'Next question'} <kbd>Space</kbd>
   </button>
   {#if chosen !== null && chosen !== question.answer}<NextIn {countdown} />{/if}
@@ -120,9 +120,9 @@
     position: relative;
     padding: 0.9rem 0.5rem;
     font-size: var(--t-28);
-    font-weight: 650;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
+    font-weight: 500;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--surface);
     cursor: pointer;
   }
@@ -135,15 +135,15 @@
     left: 0.5rem;
     font-size: var(--t-14);
     font-weight: 400;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   .options .right {
     border-color: var(--clean);
     box-shadow: inset 0 0 0 2px var(--clean);
   }
   .options .wrong {
-    border-color: var(--miss);
-    box-shadow: inset 0 0 0 2px var(--miss);
+    border-color: var(--warn);
+    box-shadow: inset 0 0 0 2px var(--warn);
   }
   .key {
     display: flex;
@@ -153,12 +153,12 @@
     margin: 1.25rem 0;
     padding: 0;
   }
-  /* Keeps its place while hidden, so the page doesn't move. */
+  /* keeps its place while hidden, so the page doesn't move. */
   .key.hidden {
     visibility: hidden;
   }
   .key .target {
-    font-weight: 700;
+    font-weight: 500;
     color: var(--early);
   }
   .score {

@@ -1,13 +1,13 @@
 /**
- * Durations are measured in quarter notes ("q"). A meter is a list of pulse
+ * durations are measured in quarter notes ("q"). a meter is a list of pulse
  * groups; each group is one metronome beat and holds one rhythm cell.
  */
 export interface Meter {
   id: string;
   label: string;
-  /** Beat lengths in quarter notes, e.g. 4/4 = [1,1,1,1], 7/8 (2+2+3) = [1,1,1.5]. */
+  /** beat lengths in quarter notes, e.g. 4/4 = [1,1,1,1], 7/8 (2+2+3) = [1,1,1.5]. */
   groups: number[];
-  /** Note value the BPM refers to, in quarter notes (1 = quarter, 1.5 = dotted quarter). */
+  /** note value the BPM refers to, in quarter notes (1 = quarter, 1.5 = dotted quarter). */
   bpmUnit: number;
 }
 
@@ -40,12 +40,12 @@ export function barLength(meter: Meter): number {
   return meter.groups.reduce((a, b) => a + b, 0);
 }
 
-/** Seconds per quarter note at a given BPM for this meter. */
+/** seconds per quarter note at a given BPM for this meter. */
 export function secondsPerQuarter(meter: Meter, bpm: number): number {
   return 60 / bpm / meter.bpmUnit;
 }
 
-/** Time signature as [numerator, denominator] for notation. */
+/** time signature as [numerator, denominator] for notation. */
 export function timeSignature(meter: Meter): [number, number] {
   const len = barLength(meter);
   const compound = meter.groups.some((g) => g % 1 !== 0) || meter.bpmUnit !== 1;

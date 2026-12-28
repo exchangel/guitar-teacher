@@ -6,13 +6,13 @@
 
   interface Props {
     rows: RecordingRow[];
-    /** What the take is, e.g. "Chorus at 80%". */
+    /** what the take is, e.g. "chorus at 80%". */
     describe: (r: RecordingRow) => string;
     onchange: () => void;
   }
   let { rows, describe, onchange }: Props = $props();
 
-  // Object URLs are made once per take and released when the list goes away.
+  // object URLs are made once per take and released when the list goes away.
   const urls: Record<number, string> = {};
   const url = (r: RecordingRow) => (urls[r.id!] ??= URL.createObjectURL(r.blob));
   const mmss = (s: number) =>
@@ -35,7 +35,7 @@
         <td>{shortDay(r.day)}</td>
         <td class="num">{mmss(r.durationSec)}</td>
         <td><audio controls preload="none" src={url(r)}></audio></td>
-        <td><button class="btn link quiet" onclick={() => void remove(r)}>Delete</button></td>
+        <td><button class="link" onclick={() => void remove(r)}>Delete</button></td>
       </tr>
     {/each}
   </tbody>

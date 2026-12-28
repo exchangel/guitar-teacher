@@ -6,7 +6,7 @@ import type { BlockKind, PlanBlock } from '../../core/session/planner';
 import { setKV } from '../../data/repo';
 import { go } from './router.svelte';
 
-/** The running daily session: block timers that keep going across screens. */
+/** the running daily session: block timers that keep going across screens. */
 export const session = $state<{
   blocks: PlanBlock[];
   index: number;
@@ -14,7 +14,7 @@ export const session = $state<{
   running: boolean;
   skipped: BlockKind[];
   finished: boolean;
-  /** The block's time ran out; it waits for you to move on. */
+  /** the block's time ran out; it waits for you to move on. */
   timeUp: boolean;
 }>({
   blocks: [],
@@ -27,7 +27,7 @@ export const session = $state<{
 });
 
 let timer: ReturnType<typeof setInterval> | null = null;
-/** Milliseconds left in the block; `session.remaining` shows it in whole seconds. */
+/** milliseconds left in the block; `session.remaining` shows it in whole seconds. */
 let leftMs = 0;
 let lastTick = 0;
 
@@ -35,10 +35,10 @@ export const current = () => session.blocks[session.index] ?? null;
 
 const TITLE = document.title;
 
-/** A rising arpeggio, played once. */
+/** a rising arpeggio, played once. */
 function chime(): void {
   void resumeAudio().then((c) => {
-    // Build the sounds before reading the time, or the first ones could start late.
+    // build the sounds before reading the time, or the first ones could start late.
     const notes = [72, 76, 79, 84].map((midi) => noteBuffer(midi));
     const t = c.currentTime + 0.05;
     playSequence(notes.map((buffer, i) => ({ time: t + i * 0.12, buffer, gain: 0.9 })));
@@ -97,7 +97,7 @@ export function skip(): void {
   next();
 }
 
-/** Moves the current block to the end of the session, so the next one starts now. */
+/** moves the current block to the end of the session, so the next one starts now. */
 export function later(): void {
   const i = session.index;
   const b = current();
@@ -111,14 +111,14 @@ export function togglePause(): void {
   session.running = !session.running;
 }
 
-/** Keeps going on the current block for a few more minutes. */
+/** keeps going on the current block for a few more minutes. */
 export function extend(minutes = 5): void {
   setLeft(leftMs + minutes * 60_000);
   session.running = true;
   setTimeUp(false);
 }
 
-/** Ends the session and saves tomorrow's first item: the first skipped block. */
+/** ends the session and saves tomorrow's first item: the first skipped block. */
 export function finish(): void {
   void setKV('tomorrowFirst', session.skipped[0] ?? null);
   if (timer) clearInterval(timer);

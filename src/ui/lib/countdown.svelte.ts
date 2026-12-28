@@ -1,6 +1,6 @@
-/** Waits a few seconds, visibly, then goes on by itself. */
+/** waits a few seconds, visibly, then goes on by itself. */
 export class Countdown {
-  /** Whole seconds left, or null when not waiting. */
+  /** whole seconds left, or null when not waiting. */
   left = $state<number | null>(null);
   private timer: ReturnType<typeof setInterval> | undefined;
   private done: (() => void) | null = null;

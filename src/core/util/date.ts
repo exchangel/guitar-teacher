@@ -1,4 +1,4 @@
-/** Local calendar day as YYYY-MM-DD. */
+/** local calendar day as YYYY-MM-DD. */
 export function dayOf(d: Date = new Date()): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -17,7 +17,7 @@ export function addDays(day: string, n: number): string {
   return dayOf(d);
 }
 
-/** Monday of the week containing `day`. */
+/** monday of the week containing `day`. */
 export function weekStart(day: string): string {
   const d = parseDay(day);
   const offset = (d.getDay() + 6) % 7;

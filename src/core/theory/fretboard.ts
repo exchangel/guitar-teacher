@@ -3,7 +3,7 @@ import { Midi, Note } from 'tonal';
 export interface Tuning {
   id: string;
   label: string;
-  /** Low string first (6th string → 1st string). */
+  /** low string first (6th string → 1st string). */
   strings: string[];
 }
 
@@ -42,7 +42,7 @@ export function positionAt(tuning: Tuning, string: number, fret: number): FretPo
   return { string, fret, midi, chroma: midi % 12 };
 }
 
-/** Every playable position from the capo up to `frets`. */
+/** every playable position from the capo up to `frets`. */
 export function allPositions(tuning: Tuning, frets: number, capo = 0): FretPosition[] {
   const out: FretPosition[] = [];
   for (let s = 0; s < tuning.strings.length; s++) {
@@ -51,7 +51,7 @@ export function allPositions(tuning: Tuning, frets: number, capo = 0): FretPosit
   return out;
 }
 
-/** Positions of a pitch class on one string (or all strings when `string` is omitted). */
+/** positions of a pitch class on one string (or all strings when `string` is omitted). */
 export function findNote(
   tuning: Tuning,
   chroma: number,
@@ -64,7 +64,7 @@ export function findNote(
   );
 }
 
-/** Spells a pitch class using the given scale's note names when possible. */
+/** spells a pitch class using the given scale's note names when possible. */
 export function spell(
   chroma: number,
   context: readonly string[] = [],
@@ -75,13 +75,13 @@ export function spell(
   return Midi.midiToNoteName(60 + chroma, { pitchClass: true, sharps: !preferFlats });
 }
 
-/** Human string name: 6th string = low E in standard tuning. */
+/** human string name: 6th string = low E in standard tuning. */
 export function stringLabel(tuning: Tuning, string: number): string {
   const n = tuning.strings.length - string;
   return `${Note.pitchClass(tuning.strings[string] ?? '')} (${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'})`;
 }
 
-/** The known tuning with these open-string pitches (any order of listing), or null. */
+/** the known tuning with these open-string pitches (any order of listing), or null. */
 export function tuningFromMidi(midis: readonly number[]): Tuning | null {
   const sorted = [...midis].sort((a, b) => a - b).join(',');
   return TUNINGS.find((t) => t.strings.map((s) => Note.midi(s)).join(',') === sorted) ?? null;

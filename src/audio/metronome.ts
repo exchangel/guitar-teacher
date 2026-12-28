@@ -4,14 +4,14 @@ import { clickBuffer, type Sound } from './sounds';
 import type { ClickSound } from './synth';
 
 export interface Metronome {
-  /** Context time of the first click. */
+  /** context time of the first click. */
   start: number;
-  /** Seconds per beat. */
+  /** seconds per beat. */
   spb: number;
   stop(): void;
 }
 
-/** A click that runs until stopped, accenting the first beat of each bar. */
+/** a click that runs until stopped, accenting the first beat of each bar. */
 export async function startMetronome(
   bpm: number,
   beatsPerBar: number,

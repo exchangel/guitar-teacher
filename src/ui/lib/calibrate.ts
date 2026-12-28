@@ -4,9 +4,9 @@ import { clickBuffer, type Sound } from '../../audio/sounds';
 import { settings } from '../../settings/store.svelte';
 
 export interface ClickRun {
-  /** Context times of the clicks to answer (count-in excluded). */
+  /** context times of the clicks to answer (count-in excluded). */
   clicks: number[];
-  /** Time the measured part starts. */
+  /** time the measured part starts. */
   start: number;
   onsets: number[];
 }
@@ -20,8 +20,8 @@ const STALLED =
   'speaker dropped out. Run it again; if it keeps happening, reload the page.';
 
 /**
- * Plays `countIn` + `beats` clicks and collects onset times through `collect`.
- * Raw times are returned: no latency correction. Resolves null when aborted,
+ * plays `countIn` + `beats` clicks and collects onset times through `collect`.
+ * raw times are returned: no latency correction. resolves null when aborted,
  * rejects when the audio clock stalls.
  */
 export async function clickRun(
@@ -49,7 +49,7 @@ export async function clickRun(
   const stopCollect = collect((t) => onsets.push(t));
   const playback = playSequence(sounds);
   const end = start + beats * spb + 0.6;
-  // If the audio clock stops (the output device went away), give up instead of waiting forever.
+  // if the audio clock stops (the output device went away), give up instead of waiting forever.
   const deadline = performance.now() + (end - ctx.currentTime) * 1000 + 3000;
   while (ctx.currentTime < end) {
     const stalled = performance.now() > deadline;

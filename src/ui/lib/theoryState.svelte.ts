@@ -1,16 +1,16 @@
 import { CIRCLE_MAJOR, CIRCLE_MINOR } from '../../core/theory/circle';
 import type { KeyMode } from '../../core/theory/keys';
 
-/** What the theory screen is showing; kept while the app is open. */
+/** what the theory screen is showing; kept while the app is open. */
 export const theoryView = $state({
-  /** Position on the circle of fifths (0 = C major / A minor). */
+  /** position on the circle of fifths (0 = C major / a minor). */
   index: 0,
   mode: 'major' as KeyMode,
   scaleId: 'major',
   tuningId: 'standard',
   capo: 0,
   sevenths: false,
-  /** Selected diatonic chord (0–6) or none. */
+  /** selected diatonic chord (0–6) or none. */
   chord: null as number | null,
   caged: false,
   lock: false,

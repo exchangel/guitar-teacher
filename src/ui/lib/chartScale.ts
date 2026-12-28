@@ -1,4 +1,4 @@
-/** Round tick values covering [min, max], about `count` of them. */
+/** round tick values covering [min, max], about `count` of them. */
 export function niceTicks(min: number, max: number, count = 4): number[] {
   if (min === max) {
     min -= 1;
@@ -22,7 +22,7 @@ export const linear =
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** "2026-12-03" → "Dec 3". */
+/** "2026-12-03" → "dec 3". */
 export function shortDay(day: string): string {
   const [, m, d] = day.split('-').map(Number);
   return `${MONTHS[(m ?? 1) - 1]} ${d}`;

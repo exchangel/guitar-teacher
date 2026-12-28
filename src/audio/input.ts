@@ -8,7 +8,7 @@ export interface InputDevice {
 }
 
 /**
- * Chrome adds "default" and "communications" entries that follow whatever the
+ * chrome adds "default" and "communications" entries that follow whatever the
  * system picks, so a calibration saved on them can end up on another device.
  */
 const ALIASES = new Set(['default', 'communications']);
@@ -23,14 +23,14 @@ async function audioInputs(): Promise<MediaDeviceInfo[]> {
   return devices.filter((d) => d.kind === 'audioinput');
 }
 
-/** Lists real audio inputs. Asks for permission first so labels are available. */
+/** lists real audio inputs. asks for permission first so labels are available. */
 export async function listInputs(): Promise<InputDevice[]> {
   return (await audioInputs())
     .filter((d) => !ALIASES.has(d.deviceId))
     .map((d) => ({ id: d.deviceId, label: d.label || 'Unnamed input' }));
 }
 
-/** Maps an alias id to the device it currently stands for ('' if none). */
+/** maps an alias id to the device it currently stands for ('' if none). */
 export async function realInputId(id: string): Promise<string> {
   if (!ALIASES.has(id)) return id;
   const inputs = await audioInputs();
@@ -58,7 +58,7 @@ function loadWorklet(): Promise<void> {
 }
 
 /**
- * Opens an input with all browser voice processing off: echo cancellation,
+ * opens an input with all browser voice processing off: echo cancellation,
  * noise suppression and auto gain would smear note onsets and levels.
  */
 export async function openInput(deviceId: string | null, cfg: WorkletConfig): Promise<InputHandle> {
@@ -75,7 +75,7 @@ export async function openInput(deviceId: string | null, cfg: WorkletConfig): Pr
   const track = stream.getAudioTracks()[0]!;
   const source = c.createMediaStreamSource(stream);
   const node = new AudioWorkletNode(c, 'onset-processor', { processorOptions: cfg });
-  // Keep the node pulled by the graph without making it audible.
+  // keep the node pulled by the graph without making it audible.
   const sink = c.createGain();
   sink.gain.value = 0;
   source.connect(node).connect(sink).connect(c.destination);

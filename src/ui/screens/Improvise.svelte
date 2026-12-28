@@ -92,7 +92,7 @@
     if (e.key === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey) void toggleRecording();
   }
 
-  // Leaving the screen keeps what was recorded.
+  // leaving the screen keeps what was recorded.
   onDestroy(() => {
     stopDrone?.();
     void saveRecording();
@@ -107,7 +107,7 @@
   it.
 </p>
 
-<div class="row controls">
+<div class="flow controls">
   <select
     aria-label="Key"
     value={tonic}
@@ -126,7 +126,7 @@
     <button aria-pressed={!full} onclick={() => (full = false)}>Pentatonic</button>
     <button aria-pressed={full} onclick={() => (full = true)}>Full scale</button>
   </div>
-  <button class="btn" aria-pressed={!!stopDrone} onclick={toggleDrone}>
+  <button class="btn ghost small" aria-pressed={!!stopDrone} onclick={toggleDrone}>
     {stopDrone ? 'Stop drone' : `Drone on ${prettyNote(tonic)}`}
   </button>
 </div>
@@ -134,8 +134,8 @@
 <Fretboard tuning={getTuning('standard')} frets={settings.display.frets} {marks} />
 
 <section class="section stack">
-  <div class="row">
-    <button class="btn primary" onclick={toggleRecording}>
+  <div class="flow">
+    <button class="btn" onclick={toggleRecording}>
       {recorder
         ? `Stop recording (${Math.floor(elapsed / 60)}:${String(Math.floor(elapsed % 60)).padStart(2, '0')})`
         : 'Record'}

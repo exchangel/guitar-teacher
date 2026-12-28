@@ -35,7 +35,7 @@
     active = Math.min(last, Math.max(0, shown + step));
   }
 
-  /** Column with a 4px rounded top and a square base. */
+  /** column with a 4px rounded top and a square base. */
   function bar(i: number, v: number): string {
     const x0 = cx(i) - barW / 2;
     const top = y(v);
@@ -95,20 +95,20 @@
     display: block;
   }
   .grid {
-    stroke: var(--rule-soft);
+    stroke: var(--line);
   }
   .tick {
     font-size: 12px;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
     font-variant-numeric: tabular-nums;
   }
   .cap {
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 500;
     fill: var(--ink);
   }
   .col {
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
     opacity: 0.55;
   }
   .col.now {
@@ -119,7 +119,7 @@
     opacity: 0.85;
   }
   .chart:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--needle);
     outline-offset: 4px;
   }
 </style>

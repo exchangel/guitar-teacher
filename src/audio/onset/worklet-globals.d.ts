@@ -1,4 +1,4 @@
-// Minimal AudioWorkletGlobalScope declarations (not part of the DOM lib).
+// minimal AudioWorkletGlobalScope declarations (not part of the DOM lib).
 declare const sampleRate: number;
 declare const currentFrame: number;
 

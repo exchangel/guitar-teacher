@@ -71,9 +71,9 @@
   Record the same passage once a week. Hearing last month next to today shows progress that daily
   practice hides.
 </p>
-<div class="row">
+<div class="flow">
   <input type="text" bind:value={label} aria-label="Recording name" disabled={recording} />
-  <button class="btn primary" onclick={toggle}>
+  <button class="btn" onclick={toggle}>
     {recording ? `Stop (${mmss(elapsed)})` : 'Record'}
   </button>
   {#if audioState.error}<span class="bad small">{audioState.error}</span>{/if}
@@ -111,7 +111,7 @@
           <td>{shortDay(r.day)}</td>
           <td class="num">{mmss(r.durationSec)}</td>
           <td><audio controls preload="none" src={url(r)}></audio></td>
-          <td><button class="btn link quiet" onclick={() => void remove(r)}>Delete</button></td>
+          <td><button class="link" onclick={() => void remove(r)}>Delete</button></td>
         </tr>
       {/each}
     </tbody>
@@ -119,7 +119,7 @@
 {/if}
 
 <style>
-  .row {
+  .flow {
     margin-top: 0.75rem;
   }
   .compare {

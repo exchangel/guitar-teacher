@@ -16,7 +16,7 @@
 
   const key = $derived(s.info?.key && s.info.key.confidence >= 0.5 ? s.info.key : null);
 
-  /** Opens the theory fretboard in this song's tuning, capo and estimated key. */
+  /** opens the theory fretboard in this song's tuning, capo and estimated key. */
   function showOnNeck() {
     theoryView.tuningId = known ? song.tuning : 'standard';
     theoryView.capo = song.capo;
@@ -30,8 +30,8 @@
 
 <details>
   <summary>Tuning and capo</summary>
-  <div class="row fields">
-    <label class="row">
+  <div class="flow fields">
+    <label class="flow">
       Tuning
       <select
         value={known ? song.tuning : ''}
@@ -41,7 +41,7 @@
         {#each TUNINGS as t (t.id)}<option value={t.id}>{t.label}</option>{/each}
       </select>
     </label>
-    <label class="row">
+    <label class="flow">
       Capo
       <input
         type="number"
@@ -51,7 +51,7 @@
         onchange={(e) => save({ capo: num(e, 0, 12) })}
       />
     </label>
-    <button class="btn link" onclick={showOnNeck}>
+    <button class="link" onclick={showOnNeck}>
       {key ? `See ${prettyNote(key.tonic)} ${key.mode} on the fretboard` : 'See the fretboard'}
     </button>
   </div>
@@ -63,7 +63,7 @@
   }
   summary {
     cursor: pointer;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   .fields {
     margin-top: 0.75rem;

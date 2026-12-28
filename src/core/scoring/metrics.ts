@@ -18,7 +18,7 @@ export interface Metrics {
   extra: number;
   hitRate: number;
   extraRate: number;
-  /** Mean signed deviation in ms. Negative = rushing, positive = dragging. */
+  /** mean signed deviation in ms. negative = rushing, positive = dragging. */
   meanMs: number;
   sdMs: number;
   byPosition: Record<string, Stat>;

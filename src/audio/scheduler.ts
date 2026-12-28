@@ -4,8 +4,8 @@ export interface Timed {
 }
 
 /**
- * Lookahead scheduling: each tick hands over every event that starts before
- * `now + horizon`, so Web Audio can play it sample-accurately. Works with
+ * lookahead scheduling: each tick hands over every event that starts before
+ * `now + horizon`, so web audio can play it sample-accurately. works with
  * finite arrays and endless generators (free metronome).
  */
 export class Lookahead<T extends Timed> {
@@ -30,7 +30,7 @@ export class Lookahead<T extends Timed> {
   }
 }
 
-/** Drives a Lookahead from a timer. Returns a stop function. */
+/** drives a lookahead from a timer. returns a stop function. */
 export function runClock(tick: () => boolean, intervalMs = 25): () => void {
   const id = setInterval(() => {
     if (!tick()) clearInterval(id);

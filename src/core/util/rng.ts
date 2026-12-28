@@ -1,6 +1,6 @@
 export type Rng = () => number;
 
-/** Small seeded PRNG (mulberry32). Deterministic for tests. */
+/** small seeded PRNG (mulberry32). deterministic for tests. */
 export function createRng(seed: number): Rng {
   let a = seed >>> 0;
   return () => {
@@ -17,7 +17,7 @@ export function pick<T>(rng: Rng, items: readonly T[]): T {
   return items[Math.floor(rng() * items.length)]!;
 }
 
-/** Picks an index with probability proportional to its weight. */
+/** picks an index with probability proportional to its weight. */
 export function pickWeighted(rng: Rng, weights: readonly number[]): number {
   const total = weights.reduce((a, b) => a + b, 0);
   let r = rng() * total;

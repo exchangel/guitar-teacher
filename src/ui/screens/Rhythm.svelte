@@ -38,7 +38,7 @@
   useMainAction({
     run: () => needsInput || void p.toggle(),
     stop: () => p.stop(),
-    // In Tap mode a click could be a slip while tapping, so it only starts.
+    // in tap mode a click could be a slip while tapping, so it only starts.
     anywhere: () => !needsInput && !(running && p.mode === 'tap'),
     owns: (code) => p.mode === 'tap' && code === settings.audio.tapKey && (running || p.settling),
   });
@@ -54,7 +54,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<header class="row head">
+<header class="flow head">
   <h1>Rhythm</h1>
   <select
     value={p.unitId}
@@ -78,14 +78,24 @@
 </header>
 <p class="quiet summary">{p.unit.summary}</p>
 
-<div class="row controls">
+<div class="flow controls">
   <div class="tempo">
     <span class="bpm num">{p.bpm}</span><span class="quiet">bpm</span>
     <div class="steps">
-      <button class="btn" aria-label="Slower" disabled={running} onclick={() => p.nudgeBpm(-1)}>
+      <button
+        class="btn ghost small"
+        aria-label="Slower"
+        disabled={running}
+        onclick={() => p.nudgeBpm(-1)}
+      >
         −
       </button>
-      <button class="btn" aria-label="Faster" disabled={running} onclick={() => p.nudgeBpm(1)}>
+      <button
+        class="btn ghost small"
+        aria-label="Faster"
+        disabled={running}
+        onclick={() => p.nudgeBpm(1)}
+      >
         +
       </button>
     </div>
@@ -109,7 +119,7 @@
   </p>
 {/if}
 
-<div class="row practice">
+<div class="flow practice">
   <div class="opt">
     <span class="small quiet" id="bars-label">Bars</span>
     <div class="seg" role="group" aria-labelledby="bars-label">
@@ -172,11 +182,13 @@
   tolerance={settings.curriculum.maxMeanMs / 2}
 />
 
-<div class="row transport">
-  <button class="btn primary" onclick={() => p.toggle()} disabled={needsInput}>
+<div class="flow transport">
+  <button class="btn" onclick={() => p.toggle()} disabled={needsInput}>
     {running ? 'Stop' : 'Start'}
   </button>
-  <button class="btn" onclick={() => p.newExercise()} disabled={running}>New exercise</button>
+  <button class="btn ghost small" onclick={() => p.newExercise()} disabled={running}>
+    New exercise
+  </button>
   <label><input type="checkbox" bind:checked={settings.flow.keepGoing} /> Keep going</label>
   <NextIn
     countdown={p.countdown}
@@ -223,7 +235,7 @@
     max-width: 60ch;
   }
   .controls {
-    gap: 2.5rem;
+    gap: 1rem 2.5rem;
     margin-bottom: 1.5rem;
     align-items: flex-end;
   }
@@ -234,7 +246,8 @@
   }
   .bpm {
     font-size: var(--t-72);
-    font-weight: 700;
+    font-family: var(--head);
+    font-weight: 600;
     line-height: 0.9;
     letter-spacing: -0.03em;
   }
@@ -244,8 +257,10 @@
     margin-left: 0.75rem;
     align-self: center;
   }
-  .mode {
-    margin-left: auto;
+  @media (min-width: 820px) {
+    .mode {
+      margin-left: auto;
+    }
   }
   .transport {
     margin: 1.5rem 0 0.75rem;
@@ -268,8 +283,7 @@
     line-height: 0;
   }
   .notice {
-    padding: 0.75rem 1rem;
-    border-left: 3px solid var(--late);
-    margin-bottom: 1rem;
+    max-width: 40rem;
+    margin-bottom: 1.5rem;
   }
 </style>

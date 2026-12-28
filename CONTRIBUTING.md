@@ -21,15 +21,15 @@
 
 ## Dependencies and why
 
-| Package                    | Why                                                               |
-| -------------------------- | ----------------------------------------------------------------- |
-| svelte                     | Small UI layer with fine-grained reactivity                       |
-| @coderline/alphatab        | Reads Guitar Pro, MusicXML and alphaTex; renders and plays scores |
-| tonal                      | Scales, chords, intervals and keys, so theory isn't hand-rolled   |
-| pitchy                     | Monophonic pitch detection for answers played on the guitar       |
-| dexie                      | IndexedDB with a sane API                                         |
-| zod                        | Settings and curriculum validation, and the settings form         |
-| atkinson-hyperlegible-next | Typeface built for legibility at a distance                       |
+| Package                   | Why                                                               |
+| ------------------------- | ----------------------------------------------------------------- |
+| svelte                    | Small UI layer with fine-grained reactivity                       |
+| @coderline/alphatab       | Reads Guitar Pro, MusicXML and alphaTex; renders and plays scores |
+| tonal                     | Scales, chords, intervals and keys, so theory isn't hand-rolled   |
+| pitchy                    | Monophonic pitch detection for answers played on the guitar       |
+| dexie                     | IndexedDB with a sane API                                         |
+| zod                       | Settings and curriculum validation, and the settings form         |
+| familjen-grotesk, dm-mono | The two typefaces I use in all my projects                        |
 
 Charts are small SVG components (`src/ui/components/charts/`), so there is no chart
 library.

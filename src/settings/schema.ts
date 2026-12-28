@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 /**
- * Every setting lives here: type, default, range and the label shown on the
- * settings screen (generated from this schema). Read settings only through this.
+ * every setting lives here: type, default, range and the label shown on the
+ * settings screen (generated from this schema). read settings only through this.
  */
 interface Meta {
   [key: string]: unknown;

@@ -14,7 +14,7 @@
     points: LinePoint[];
     format: (y: number) => string;
     reference?: { value: number; label: string } | null;
-    /** Signed values: dots show early (below zero) and late (above). */
+    /** signed values: dots show early (below zero) and late (above). */
     polarity?: boolean;
     table?: boolean;
     height?: number;
@@ -162,29 +162,29 @@
     overflow: visible;
   }
   .chart:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--needle);
     outline-offset: 4px;
   }
   .grid {
-    stroke: var(--rule-soft);
+    stroke: var(--line);
     stroke-width: 1;
   }
   .grid.zero {
-    stroke: var(--rule);
+    stroke: var(--line);
   }
   .tick,
   .zone {
     font-size: 12px;
-    /* A paper-colored halo keeps labels readable where they cross data. */
+    /* a paper-colored halo keeps labels readable where they cross data. */
     paint-order: stroke;
     stroke: var(--paper);
     stroke-width: 3px;
     stroke-linejoin: round;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
     font-variant-numeric: tabular-nums;
   }
   .ref {
-    stroke: var(--ink-2);
+    stroke: var(--ink-soft);
     stroke-width: 1.5;
     stroke-dasharray: 6 4;
   }
@@ -196,10 +196,10 @@
     stroke-linecap: round;
   }
   .line.muted {
-    stroke: var(--rule);
+    stroke: var(--line);
   }
   .cross {
-    stroke: var(--ink-2);
+    stroke: var(--ink-soft);
     stroke-width: 1;
   }
   .dot {
@@ -224,14 +224,14 @@
     top: 0;
     display: grid;
     padding: 0.3rem 0.55rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--surface);
     font-size: var(--t-14);
     pointer-events: none;
     transform: translateX(8px);
   }
   .tip span {
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
 </style>

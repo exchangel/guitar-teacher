@@ -1,19 +1,19 @@
 export interface LadderState {
   bpm: number;
-  /** Failed attempts in a row at the current tempo. */
+  /** failed attempts in a row at the current tempo. */
   fails: number;
 }
 
 export interface LadderRules {
   step: number;
   failsBeforeStepDown: number;
-  /** The ladder never steps down below this (a tempo already below it stays). */
+  /** the ladder never steps down below this (a tempo already below it stays). */
   minBpm: number;
   maxBpm?: number;
 }
 
 /**
- * Tempo ladder: a clean attempt moves up one step; repeated failures move
+ * tempo ladder: a clean attempt moves up one step; repeated failures move
  * down one step, so practice doesn't stall at a tempo that can't be played cleanly.
  */
 export function nextTempo(state: LadderState, clean: boolean, rules: LadderRules): LadderState {
@@ -28,7 +28,7 @@ export function nextTempo(state: LadderState, clean: boolean, rules: LadderRules
 }
 
 /**
- * The ladder state for an attempt at `playedBpm`: the saved state if that is the
+ * the ladder state for an attempt at `playedBpm`: the saved state if that is the
  * tempo played, otherwise a fresh start from the tempo chosen by hand.
  */
 export function ladderAt(saved: LadderState, playedBpm: number): LadderState {
@@ -36,7 +36,7 @@ export function ladderAt(saved: LadderState, playedBpm: number): LadderState {
 }
 
 export interface LoopState {
-  /** Playback speed in percent. */
+  /** playback speed in percent. */
   speed: number;
   cleanLoops: number;
   bestSpeed: number;
@@ -49,7 +49,7 @@ export interface LoopRules {
 }
 
 /**
- * Song sections: N clean loops in a row move the speed up one step and record
+ * song sections: N clean loops in a row move the speed up one step and record
  * the speed as passed; an unclean loop restarts the count.
  */
 export function afterLoop(s: LoopState, clean: boolean, r: LoopRules): LoopState {

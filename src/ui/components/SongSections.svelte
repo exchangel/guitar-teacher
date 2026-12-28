@@ -8,7 +8,7 @@
   let name = $state('');
   let from = $state(1);
   let to = $state(4);
-  // Bars dragged on the score fill the form.
+  // bars dragged on the score fill the form.
   $effect(() => {
     const sel = s.selected;
     if (!sel) return;
@@ -55,15 +55,17 @@
             <td class="num">{x.cleanLoops} of {settings.songs.cleanLoops}</td>
             <td class="num">{x.bestSpeed ? `${x.bestSpeed}%` : ''}</td>
             <td>{x.lastPracticed ? shortDay(x.lastPracticed) : 'Not yet'}</td>
-            <td class="row actions">
+            <td class="flow actions">
               {#if s.looping === x.id}
-                <button class="btn ok-btn" onclick={() => void s.markLoop(true)}>Clean</button>
-                <button class="btn" onclick={() => void s.markLoop(false)}>Not clean</button>
-              {:else}
-                <button class="btn" onclick={() => s.loopSection(x.id)}>Loop</button>
-                <button class="btn link quiet" onclick={() => void s.removeSection(x.id)}>
-                  Remove
+                <button class="btn ok-btn ghost small" onclick={() => void s.markLoop(true)}>
+                  Clean
                 </button>
+                <button class="btn ghost small" onclick={() => void s.markLoop(false)}>
+                  Not clean
+                </button>
+              {:else}
+                <button class="btn ghost small" onclick={() => s.loopSection(x.id)}>Loop</button>
+                <button class="link" onclick={() => void s.removeSection(x.id)}> Remove </button>
               {/if}
             </td>
           </tr>
@@ -85,20 +87,20 @@
   {/if}
 
   {#if s.selected}
-    <p class="row small">
+    <p class="flow small">
       Looping bars {s.selected.start}–{s.selected.end}. Name them to keep them as a section.
-      <button class="btn link" onclick={() => s.clearSelection()}>Clear</button>
+      <button class="link" onclick={() => s.clearSelection()}>Clear</button>
     </p>
   {/if}
 
-  <form class="row" onsubmit={add}>
+  <form class="flow" onsubmit={add}>
     <input
       type="text"
       placeholder="Name, e.g. Intro riff"
       bind:value={name}
       aria-label="Section name"
     />
-    <label class="row">
+    <label class="flow">
       Bars <input
         type="number"
         min="1"
@@ -117,7 +119,7 @@
         aria-label="Last bar"
       />
     </label>
-    <button class="btn" disabled={!valid}>Add section</button>
+    <button class="btn ghost small" disabled={!valid}>Add section</button>
     {#if bars}<span class="quiet small">{bars} bars in this song</span>{/if}
   </form>
 </section>
@@ -130,7 +132,7 @@
     width: 4.5rem;
   }
   tr.active td {
-    background: var(--rule-soft);
+    background: var(--line);
   }
   .actions {
     gap: 0.5rem;

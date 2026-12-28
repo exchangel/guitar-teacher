@@ -31,18 +31,18 @@ export interface AttemptResult {
   issues: string[];
   bpm: number;
   next: number;
-  /** A new exercise comes next: this one is learned. */
+  /** a new exercise comes next: this one is learned. */
   fresh: boolean;
 }
 
-/** Clean attempts in a row before going on to a new exercise. */
+/** clean attempts in a row before going on to a new exercise. */
 const CLEAN_BEFORE_NEW = 2;
-/** With fewer notes hit than this you have probably stopped, so the next attempt waits. */
+/** with fewer notes hit than this you have probably stopped, so the next attempt waits. */
 const STILL_PLAYING = 0.25;
-/** Extra taps at the end of an attempt don't count as "go on" for this long. */
+/** extra taps at the end of an attempt don't count as "go on" for this long. */
 const SETTLE_MS = 800;
 
-/** State and actions of the Rhythm screen; the component only renders it. */
+/** state and actions of the rhythm screen; the component only renders it. */
 export class RhythmPractice {
   suggestedId = $state('R1');
   unitId = $state('R1');
@@ -50,28 +50,28 @@ export class RhythmPractice {
   mode = $state<RunMode>('tap');
   bpm = $state(settings.curriculum.startBpm);
   seed = $state(Date.now() % 100000);
-  /** One bar picked to practise alone, or null for all bars. */
+  /** one bar picked to practise alone, or null for all bars. */
   focusBar = $state<number | null>(null);
   cleanDays = $state(0);
   run = $state<Run | null>(null);
   cursor = $state<number | null>(null);
-  /** Pressed start, not running yet. */
+  /** pressed start, not running yet. */
   starting = $state(false);
   extras = $state<number[]>([]);
   result = $state<AttemptResult | null>(null);
-  /** Why the last attempt was neither scored nor saved, if it wasn't. */
+  /** why the last attempt was neither scored nor saved, if it wasn't. */
   uncounted = $state<'no-notes' | 'off-beat' | null>(null);
   readonly countdown = new Countdown();
   readonly hits = new SvelteMap<number, number>();
   readonly missed = new SvelteSet<number>();
   private cleanInRow = 0;
   private settledAt = 0;
-  /** Grows with every start and stop, so work that was overtaken can tell. */
+  /** grows with every start and stop, so work that was overtaken can tell. */
   private turn = 0;
   private ladder: LadderKV = { bpm: settings.curriculum.startBpm, fails: 0 };
 
   unit = $derived(rhythmUnit(this.unitId));
-  /** The generated exercise, before picking a bar or repeating. */
+  /** the generated exercise, before picking a bar or repeating. */
   base = $derived(
     generateExercise(this.unit, rhythmUnits, {
       bars: settings.curriculum.bars,
@@ -80,7 +80,7 @@ export class RhythmPractice {
       meterId: this.meterId,
     }),
   );
-  /** What is played and scored. */
+  /** what is played and scored. */
   ex = $derived(practiceExercise(this.base, this.focusBar, settings.curriculum.repeats));
   expanded = $derived(expandExercise(this.ex));
   ladderMode = $derived<RhythmMode>(this.mode === 'string' ? 'string' : 'tap');
@@ -103,7 +103,7 @@ export class RhythmPractice {
     );
   });
 
-  /** Opens the unit from the route, or the suggested one. */
+  /** opens the unit from the route, or the suggested one. */
   async init(param: string): Promise<void> {
     const byUnit = await attemptsByUnit();
     this.suggestedId = suggestedUnit(rhythmUnits, byUnit, settings.curriculum.masteryDays).id;
@@ -135,7 +135,7 @@ export class RhythmPractice {
     this.focus(null);
   }
 
-  /** Practise one bar alone (or all bars again with null). */
+  /** practise one bar alone (or all bars again with null). */
   focus(bar: number | null): void {
     this.cleanInRow = 0;
     this.focusBar = bar;
@@ -147,7 +147,7 @@ export class RhythmPractice {
     this.focus(null);
   }
 
-  /** A tempo set by hand is kept: the ladder continues from it. */
+  /** a tempo set by hand is kept: the ladder continues from it. */
   nudgeBpm(delta: number): void {
     this.bpm = Math.min(300, Math.max(30, this.bpm + delta));
     this.ladder = ladderAt(this.ladder, this.bpm);
@@ -177,7 +177,7 @@ export class RhythmPractice {
     this.uncounted = null;
   }
 
-  /** Whether a tap could still belong to the attempt that just ended. */
+  /** whether a tap could still belong to the attempt that just ended. */
   get settling(): boolean {
     return performance.now() < this.settledAt;
   }
@@ -251,7 +251,7 @@ export class RhythmPractice {
       this.countdown.start(settings.flow.pauseSec, () => void this.toggle());
   }
 
-  /** Shows the final one-to-one scoring, saves the attempt and moves the tempo ladder. */
+  /** shows the final one-to-one scoring, saves the attempt and moves the tempo ladder. */
   private async finish(res: RunResult, r: Run): Promise<void> {
     const cur = settings.curriculum;
     const { metrics, match } = res;

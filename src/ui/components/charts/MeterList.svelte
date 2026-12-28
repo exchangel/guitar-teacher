@@ -4,7 +4,7 @@
     /** 0–1 share of the bar. */
     value: number;
     text: string;
-    /** Extra detail for hover, focus and the table. */
+    /** extra detail for hover, focus and the table. */
     detail?: string;
   }
   let { title, rows, table = false }: { title: string; rows: Row[]; table?: boolean } = $props();
@@ -45,7 +45,7 @@
     gap: 0.45rem 1rem;
     max-width: 48rem;
   }
-  /* Rows share the list's columns, so labels align without a fixed width. */
+  /* rows share the list's columns, so labels align without a fixed width. */
   li {
     display: grid;
     grid-column: 1 / -1;
@@ -61,7 +61,7 @@
   .track {
     height: 8px;
     border-radius: 4px;
-    background: var(--rule-soft);
+    background: var(--line);
     overflow: hidden;
   }
   .fill {

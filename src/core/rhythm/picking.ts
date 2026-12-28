@@ -7,12 +7,12 @@ const EPS = 1e-6;
 const isEven = (x: number) => Math.round(x) % 2 === 0;
 
 /**
- * Pick/strum direction for a slot. `qInBar` is the slot start in quarter notes from the bar line.
+ * pick/strum direction for a slot. `qInBar` is the slot start in quarter notes from the bar line.
  * - 16ths: every 8th-note position is down, the 16th in between is up.
  * - 8ths: every quarter-note position is down, the "and" is up.
- * - Straight triplets: continuous alternation, so each beat starts with the opposite stroke.
- * - Swing/shuffle: the hand moves in 8ths: down on the beat, up on the "let".
- *   A full triplet fill becomes down-up-down.
+ * - straight triplets: continuous alternation, so each beat starts with the opposite stroke.
+ * - swing/shuffle: the hand moves in 8ths: down on the beat, up on the "let".
+ *   a full triplet fill becomes down-up-down.
  */
 export function pickDirection(
   grid: Grid,

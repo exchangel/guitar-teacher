@@ -8,11 +8,11 @@ const ALTERED = ['C#', 'Eb', 'F#', 'Ab', 'Bb'];
 export interface NoteQuestion {
   note: string;
   chroma: number;
-  /** The string to find it on (0 = lowest). */
+  /** the string to find it on (0 = lowest). */
   string: number;
 }
 
-/** "Find G on the 5th string": never the same note and string twice in a row. */
+/** "find G on the 5th string": never the same note and string twice in a row. */
 export function noteQuestion(
   rng: Rng,
   strings: readonly number[],
@@ -32,9 +32,9 @@ export interface ChordQuestion {
   prompt: string;
   options: string[];
   answer: string;
-  /** Roman numeral of the chord asked about, either way round. */
+  /** roman numeral of the chord asked about, either way round. */
   degree: string;
-  /** All chords of the key in order, to show after a miss. */
+  /** all chords of the key in order, to show after a miss. */
   key: { roman: string; symbol: string }[];
 }
 
@@ -48,8 +48,8 @@ function shuffle<T>(rng: Rng, items: T[]): T[] {
 }
 
 /**
- * Chords of a key, asked both ways: "Which chord is vi in A major?" (F#m)
- * or "Which degree is F#m in A major?" (vi). Distractors come from the same key, so the
+ * chords of a key, asked both ways: "which chord is vi in a major?" (F#m)
+ * or "which degree is F#m in a major?" (vi). distractors come from the same key, so the
  * question is about the degree, not about spotting a foreign chord.
  */
 export function chordQuestion(

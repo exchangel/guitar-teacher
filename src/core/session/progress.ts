@@ -12,21 +12,21 @@ export interface AttemptLike {
 
 export interface DayPoint {
   day: string;
-  /** Fastest clean tempo that day, or null when nothing was clean. */
+  /** fastest clean tempo that day, or null when nothing was clean. */
   bestCleanBpm: number | null;
-  /** Hit-weighted average offset (negative = early). */
+  /** hit-weighted average offset (negative = early). */
   meanMs: number | null;
   sdMs: number | null;
   attempts: number;
 }
 
-/** Hit-weighted mean, so an attempt with few hits counts for little. */
+/** hit-weighted mean, so an attempt with few hits counts for little. */
 function weighted(xs: readonly { w: number; v: number }[]): number | null {
   const total = xs.reduce((a, x) => a + x.w, 0);
   return total ? round(xs.reduce((a, x) => a + x.w * x.v, 0) / total, 1) : null;
 }
 
-/** One point per practice day. */
+/** one point per practice day. */
 export function rhythmByDay(attempts: readonly AttemptLike[]): DayPoint[] {
   const days = [...new Set(attempts.map((a) => a.day))].sort();
   return days.map((day) => {
@@ -44,7 +44,7 @@ export function rhythmByDay(attempts: readonly AttemptLike[]): DayPoint[] {
 
 export interface GridValue {
   cell: string;
-  /** Lower edge of the tempo band. */
+  /** lower edge of the tempo band. */
   bin: number;
   hitRate: number;
   meanMs: number | null;
@@ -52,13 +52,13 @@ export interface GridValue {
 }
 
 export interface CellGrid {
-  /** Weakest cell first. */
+  /** weakest cell first. */
   cells: string[];
   bins: number[];
   values: GridValue[];
 }
 
-/** Hit rate of each rhythm cell in each tempo band: where a figure stops working. */
+/** hit rate of each rhythm cell in each tempo band: where a figure stops working. */
 export function cellTempoGrid(attempts: readonly AttemptLike[], binSize = 10): CellGrid {
   const acc = new Map<
     string,
@@ -103,7 +103,7 @@ export interface PracticeLike {
   seconds: number;
 }
 
-/** Minutes per week (Monday start) for the last `weeks` weeks, oldest first. */
+/** minutes per week (monday start) for the last `weeks` weeks, oldest first. */
 export function weeklyMinutes(
   practice: readonly PracticeLike[],
   today: string,
@@ -131,7 +131,7 @@ export function minutesByArea(
     .sort((a, b) => b.minutes - a.minutes);
 }
 
-/** Drill answers per note or chord degree, weakest first. */
+/** drill answers per note or chord degree, weakest first. */
 export function accuracyByItem(
   answers: readonly { item: string; correct: boolean; seconds: number }[],
 ): { item: string; accuracy: number; n: number; seconds: number | null }[] {
@@ -149,7 +149,7 @@ export function accuracyByItem(
     .sort((a, b) => a.accuracy - b.accuracy || (b.seconds ?? 0) - (a.seconds ?? 0));
 }
 
-/** Ear answers per degree, in scale order. */
+/** ear answers per degree, in scale order. */
 export function accuracyByDegree(
   answers: readonly { degree: string; correct: boolean }[],
 ): { degree: string; accuracy: number; n: number }[] {

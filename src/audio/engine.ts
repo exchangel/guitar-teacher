@@ -6,18 +6,18 @@ const HORIZON = 0.15;
 
 export interface Playback {
   stop(): void;
-  /** Resolves when the last sound has finished (or on stop). */
+  /** resolves when the last sound has finished (or on stop). */
   finished: Promise<void>;
 }
 
 let playing = 0;
 
-/** Whether any sequence is sounding. */
+/** whether any sequence is sounding. */
 export const soundsPlaying = () => playing > 0;
 
 /**
- * Plays a sequence of sounds through a private gain node using lookahead scheduling.
- * Stopping silences everything already scheduled.
+ * plays a sequence of sounds through a private gain node using lookahead scheduling.
+ * stopping silences everything already scheduled.
  */
 export function playSequence(sounds: Iterable<Sound>, volume = 1): Playback {
   const c = audioContext();

@@ -65,27 +65,28 @@
   }
   .ring {
     fill: none;
-    stroke: var(--rule);
+    stroke: var(--line);
   }
   .key {
     cursor: pointer;
   }
   .key circle {
     fill: var(--surface);
-    stroke: var(--rule);
+    stroke: var(--line);
   }
   .key text {
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 500;
     text-anchor: middle;
     fill: var(--ink);
   }
   .minor text {
     font-size: 11px;
-    font-weight: 500;
+    font-family: var(--head);
+    font-weight: 600;
   }
   .key.near circle {
-    stroke: var(--ink-2);
+    stroke: var(--ink-soft);
   }
   .key.sel circle {
     fill: var(--ink);
@@ -95,7 +96,7 @@
     fill: var(--paper);
   }
   .key:focus-visible circle {
-    stroke: var(--focus);
+    stroke: var(--needle);
     stroke-width: 2;
   }
   .center {
@@ -104,6 +105,6 @@
     fill: var(--ink);
   }
   .center.quiet {
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
   }
 </style>

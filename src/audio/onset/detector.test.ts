@@ -56,7 +56,7 @@ describe('OnsetDetector on synthetic guitar', () => {
     expect(Math.max(...errs.map(Math.abs))).toBeLessThan(6);
   });
 
-  // A note 13 dB quieter than a loud note still ringing underneath may be missed.
+  // a note 13 dB quieter than a loud note still ringing underneath may be missed.
   it('finds ringing notes over a decaying previous note', () => {
     const { m, rate, errs } = evaluate(performance(2, { muted: false, minGain: 0.08, ioi: 0.3 }));
     expect(rate).toBeGreaterThanOrEqual(0.97);

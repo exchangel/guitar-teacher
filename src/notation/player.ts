@@ -13,10 +13,10 @@ export interface ScoreInfo {
   artist: string;
   bars: number;
   tracks: { index: number; name: string }[];
-  /** Id of a known tuning (see core/theory/fretboard), or the name the file gives. */
+  /** id of a known tuning (see core/theory/fretboard), or the name the file gives. */
   tuning: string;
   capo: number;
-  /** Estimated from how long each pitch class sounds; null for drums only. */
+  /** estimated from how long each pitch class sounds; null for drums only. */
   key: KeyEstimate | null;
 }
 
@@ -28,7 +28,7 @@ export interface ViewOptions {
 
 const base = import.meta.env.BASE_URL;
 
-/** Thin wrapper around the alphaTab API: everything the app needs, nothing else. */
+/** thin wrapper around the alphaTab API: everything the app needs, nothing else. */
 export class ScoreView {
   private constructor(
     private readonly api: AlphaTabApi,
@@ -79,8 +79,8 @@ export class ScoreView {
   }
 
   /**
-   * Dragging across the score from one beat to another picks whole bars (1-based).
-   * A plain click still moves the playhead.
+   * dragging across the score from one beat to another picks whole bars (1-based).
+   * a plain click still moves the playhead.
    */
   onBarsSelected(cb: (start: number, end: number) => void): void {
     let from: model.Beat | null = null;
@@ -102,7 +102,7 @@ export class ScoreView {
     });
   }
 
-  /** Fires at the end of the song and at the end of every loop. */
+  /** fires at the end of the song and at the end of every loop. */
   onPassEnd(cb: () => void): void {
     this.api.playerFinished.on(cb);
   }
@@ -129,7 +129,7 @@ export class ScoreView {
     if (t) this.api.changeTrackMute([t], mute);
   }
 
-  /** Loops bars [startBar, endBar] (1-based, inclusive); null plays the whole song. */
+  /** loops bars [startBar, endBar] (1-based, inclusive); null plays the whole song. */
   loop(startBar: number | null, endBar?: number): void {
     const bars = this.api.score?.masterBars ?? [];
     const first = startBar === null ? undefined : bars[startBar - 1];
@@ -140,7 +140,7 @@ export class ScoreView {
       this.api.isLooping = false;
       return;
     }
-    // Marking the bars' first and last beats shows whole bars on the score and sets
+    // marking the bars' first and last beats shows whole bars on the score and sets
     // the matching playback range, repeats included.
     const staff = this.api.tracks[0]?.staves[0];
     const firstBeat = staff?.bars[first.index]?.voices[0]?.beats[0];
@@ -151,8 +151,8 @@ export class ScoreView {
       this.api.isLooping = true;
       return;
     }
-    // A single beat can't be highlighted as a range: set the ticks directly.
-    // Playback ticks count repeats; the score's own ticks don't.
+    // a single beat can't be highlighted as a range: set the ticks directly.
+    // playback ticks count repeats; the score's own ticks don't.
     const ticks = this.api.tickCache;
     const range = ticks
       ? { startTick: ticks.getMasterBar(first).start, endTick: ticks.getMasterBar(last).end }
@@ -189,7 +189,7 @@ function scoreInfo(score: model.Score): ScoreInfo {
   };
 }
 
-/** How long each pitch class sounds, in ticks, over all pitched tracks (capo included). */
+/** how long each pitch class sounds, in ticks, over all pitched tracks (capo included). */
 function pitchWeights(score: model.Score): number[] {
   const w = new Array<number>(12).fill(0);
   for (const track of score.tracks) {
@@ -211,7 +211,7 @@ function pitchWeights(score: model.Score): number[] {
   return w;
 }
 
-/** Parses a file without rendering, to validate an import and read its title. */
+/** parses a file without rendering, to validate an import and read its title. */
 export async function readScoreInfo(data: Uint8Array): Promise<ScoreInfo> {
   const at = await loadAlphaTab();
   return scoreInfo(at.importer.ScoreLoader.loadScoreFromBytes(data));

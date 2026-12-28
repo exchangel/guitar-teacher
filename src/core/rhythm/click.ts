@@ -9,13 +9,13 @@ export interface ClickOptions {
   subdivision: Subdivision;
   accent: boolean;
   countInBars: number;
-  /** Gap click: play N bars, then mute M bars. 0 disables. */
+  /** gap click: play N bars, then mute M bars. 0 disables. */
   gapPlay: number;
   gapMute: number;
 }
 
 export interface ClickEvent {
-  /** Quarter notes from the exercise start; count-in clicks are negative. */
+  /** quarter notes from the exercise start; count-in clicks are negative. */
   q: number;
   level: 'accent' | 'beat' | 'sub';
   countIn: boolean;
@@ -58,7 +58,7 @@ function barClicks(meter: Meter, start: number, o: ClickOptions, countIn: boolea
   return out;
 }
 
-/** All metronome clicks for an exercise, including the count-in. */
+/** all metronome clicks for an exercise, including the count-in. */
 export function clickTrack(meter: Meter, bars: number, o: ClickOptions): ClickEvent[] {
   const bl = barLength(meter);
   const out: ClickEvent[] = [];

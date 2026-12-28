@@ -4,36 +4,36 @@ import { addRecording, markRecording } from '../../data/repo';
 import { settings } from '../../settings/store.svelte';
 import { audioState, ensureInput } from './audioState.svelte';
 
-/** What is being played, as it stood when the take began. */
+/** what is being played, as it stood when the take began. */
 export interface TakeInfo {
   songId: number;
   title: string;
-  /** A section id, 'full', or `bars:3-6`. */
+  /** a section id, 'full', or `bars:3-6`. */
   sectionId: string;
   name: string;
   speed: number;
 }
 
 /**
- * Records a song while it plays, without being asked: every finished pass is saved as
- * a take. Marking a pass only adds a note to its take, so forgetting to mark loses nothing.
+ * records a song while it plays, without being asked: every finished pass is saved as
+ * a take. marking a pass only adds a note to its take, so forgetting to mark loses nothing.
  */
 export class TakeRecorder {
   recording = $state(false);
-  /** The take saved last, for the status line. */
+  /** the take saved last, for the status line. */
   saved = $state.raw<TakeInfo | null>(null);
-  /** Grows when the stored takes change, so lists reload. */
+  /** grows when the stored takes change, so lists reload. */
   version = $state(0);
 
   private playing = false;
   private current: { recorder: Recorder; info: TakeInfo } | null = null;
   private last: Promise<number | null> = Promise.resolve(null);
-  /** A mark given before its pass had ended. */
+  /** a mark given before its pass had ended. */
   private early: boolean | null = null;
 
   constructor(private readonly info: () => TakeInfo | null) {}
 
-  /** Asks for the input ahead of time, so the first take doesn't miss its start. */
+  /** asks for the input ahead of time, so the first take doesn't miss its start. */
   prepare(): void {
     if (settings.songs.recordTakes) void ensureInput().catch(() => {});
   }
@@ -49,7 +49,7 @@ export class TakeRecorder {
     if (!settings.songs.recordTakes || this.current) return;
     const stream = audioState.input?.stream;
     if (!stream) {
-      // The input can open late, after a permission question: join in then.
+      // the input can open late, after a permission question: join in then.
       ensureInput().then(
         () => this.playing && this.begin(),
         () => {}, // audioState.error says why
@@ -62,7 +62,7 @@ export class TakeRecorder {
     this.recording = true;
   }
 
-  /** The song or loop reached its end; while looping, the next take starts at once. */
+  /** the song or loop reached its end; while looping, the next take starts at once. */
   pass(): void {
     const done = this.current;
     this.current = null;
@@ -71,7 +71,7 @@ export class TakeRecorder {
     this.early = null;
   }
 
-  /** Playback stopped. A long part of a whole song is worth keeping; half a loop isn't. */
+  /** playback stopped. a long part of a whole song is worth keeping; half a loop isn't. */
   stop(): void {
     this.playing = false;
     this.recording = false;
@@ -85,7 +85,7 @@ export class TakeRecorder {
     } else void cut.recorder.stop();
   }
 
-  /** Marks the pass just finished, or the one in progress if none has finished yet. */
+  /** marks the pass just finished, or the one in progress if none has finished yet. */
   async mark(clean: boolean | undefined): Promise<void> {
     const id = await this.last;
     if (id === null) {

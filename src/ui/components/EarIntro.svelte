@@ -3,7 +3,7 @@
   import { settings } from '../../settings/store.svelte';
   import { percent } from '../lib/format';
 
-  /** Open on the first visits; once closed it stays closed. */
+  /** open on the first visits; once closed it stays closed. */
   let open = $state(false);
   void getKV('earIntroOpen', true).then((o) => (open = o));
 </script>
@@ -30,7 +30,7 @@
   summary {
     width: fit-content;
     cursor: pointer;
-    font-weight: 600;
+    font-weight: 500;
   }
   p {
     margin-top: 0.5rem;

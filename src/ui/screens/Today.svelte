@@ -20,7 +20,7 @@
   });
 
   const active = $derived(session.index >= 0);
-  // Space starts the day; during a session it returns to the running block.
+  // space starts the day; during a session it returns to the running block.
   useMainAction({
     run: () => {
       const b = current();
@@ -53,7 +53,7 @@
 {/if}
 
 <section class="plan">
-  <div class="row bar">
+  <div class="flow bar">
     <h2>{active ? 'Session' : 'Plan'}, {total} minutes</h2>
     {#if !active}
       <div class="seg" role="group" aria-label="Session length">
@@ -75,15 +75,15 @@
     {/each}
   </ol>
 
-  <div class="row">
+  <div class="flow">
     {#if active}
-      <button class="btn" onclick={skip}>Skip this block</button>
+      <button class="btn ghost small" onclick={skip}>Skip this block</button>
       {#if session.index < session.blocks.length - 1}
-        <button class="btn" onclick={later}>Do this later</button>
+        <button class="btn ghost small" onclick={later}>Do this later</button>
       {/if}
-      <button class="btn" onclick={finish}>End session</button>
+      <button class="btn ghost small" onclick={finish}>End session</button>
     {:else}
-      <button class="btn primary start" onclick={() => startSession(plan)} disabled={!plan.length}>
+      <button class="btn start" onclick={() => startSession(plan)} disabled={!plan.length}>
         Start {total}-minute session <kbd>Space</kbd>
       </button>
     {/if}
@@ -101,10 +101,8 @@
     margin-top: 0.35rem;
   }
   .notice {
-    padding: 0.75rem 1rem;
-    border-left: 3px solid var(--early);
-    margin-bottom: 2rem;
     max-width: 40rem;
+    margin-bottom: 1.5rem;
   }
   .plan {
     max-width: 40rem;
@@ -117,23 +115,24 @@
     list-style: none;
     margin: 0 0 1.75rem;
     padding: 0;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--line);
   }
   li {
     display: grid;
     grid-template-columns: 3.5rem 1fr;
     gap: 1rem;
     padding: 0.9rem 0;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
   .min {
     font-size: var(--t-20);
-    font-weight: 650;
-    color: var(--ink-2);
+    font-family: var(--head);
+    font-weight: 600;
+    color: var(--ink-soft);
   }
   .title {
     color: inherit;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
   }
   .title:hover {

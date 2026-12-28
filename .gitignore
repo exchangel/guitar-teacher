@@ -7,5 +7,5 @@ coverage/
 public/font/
 public/soundfont/
 
-# Personal song list (see README)
+# personal song list (see README)
 content/songs/wishlist.json

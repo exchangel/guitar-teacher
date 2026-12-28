@@ -6,7 +6,7 @@
     stage?: 'first' | 'goal' | 'later';
   }
 
-  // A personal list kept out of the repository; absent in a fresh clone.
+  // a personal list kept out of the repository; absent in a fresh clone.
   const files = import.meta.glob<WishedSong[]>('../../../content/songs/wishlist.json', {
     eager: true,
     import: 'default',
@@ -19,7 +19,7 @@
   import { getKV, setKV } from '../../data/repo';
 
   interface Props {
-    /** Titles already in the library. */
+    /** titles already in the library. */
     have: string[];
     onimport: (file: File, title: string) => Promise<void>;
   }
@@ -44,7 +44,7 @@
   async function attach(w: WishedSong, files: FileList | null) {
     const file = files?.[0];
     if (!file) return;
-    // A file that can't be read leaves the song on the list; the screen shows why.
+    // a file that can't be read leaves the song on the list; the screen shows why.
     if (
       !(await onimport(file, w.title).then(
         () => true,
@@ -75,7 +75,7 @@
                 <strong>{w.title}</strong>{#if w.artist}<span class="quiet">, {w.artist}</span>{/if}
                 {#if w.focus}<p class="small quiet">{w.focus}</p>{/if}
               </div>
-              <div class="row small links">
+              <div class="flow small links">
                 <a
                   href="https://www.songsterr.com/?pattern={query(w)}"
                   target="_blank"
@@ -92,7 +92,7 @@
                 >
                   Ultimate Guitar
                 </a>
-                <label class="btn add">
+                <label class="btn add ghost small">
                   Add its file
                   <input
                     type="file"
@@ -120,7 +120,7 @@
   h3 {
     font-size: var(--t-16);
     margin: 1.25rem 0 0.25rem;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   ul {
     list-style: none;
@@ -134,7 +134,7 @@
     align-items: center;
     gap: 0.5rem 1.5rem;
     padding: 0.65rem 0;
-    border-bottom: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--line);
   }
   li p {
     margin: 0.15rem 0 0;
@@ -153,7 +153,7 @@
     cursor: pointer;
   }
   .add:focus-within {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--needle);
     outline-offset: 2px;
   }
 </style>

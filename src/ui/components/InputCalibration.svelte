@@ -80,7 +80,7 @@
     return text;
   }
 
-  /** Runs a test and shows a failure (such as a stalled audio clock) as the status. */
+  /** runs a test and shows a failure (such as a stalled audio clock) as the status. */
   const guarded = (test: () => Promise<unknown>) => () =>
     test().catch((e: unknown) => finish(e instanceof Error ? e.message : String(e)));
 
@@ -93,7 +93,7 @@
     const r = await clickRun(DETECT_BPM, 4, DETECT_BEATS, collect, controller.signal);
     if (!r) return finish('Stopped.');
     const offset = (profile.latencyMs + profile.manualOffsetMs) / 1000;
-    // One note per click, so a wide window: only a missing or doubled note counts.
+    // one note per click, so a wide window: only a missing or doubled note counts.
     const rel = reliability(
       r.clicks,
       r.onsets.map((t) => t - offset),
@@ -126,14 +126,12 @@
       until the next one. This checks that no note is missed or counted twice.
     </dd>
   </dl>
-  <div class="row">
-    <button class="btn primary" disabled={busy} onclick={guarded(calibrate)}>
-      Calibrate latency
-    </button>
-    <button class="btn" disabled={busy} onclick={guarded(testReliability)}>
+  <div class="flow">
+    <button class="btn" disabled={busy} onclick={guarded(calibrate)}> Calibrate latency </button>
+    <button class="btn ghost small" disabled={busy} onclick={guarded(testReliability)}>
       Test note detection
     </button>
-    {#if busy}<button class="btn" onclick={() => controller?.abort()}>Stop</button>{/if}
+    {#if busy}<button class="btn ghost small" onclick={() => controller?.abort()}>Stop</button>{/if}
   </div>
   {#if status}<p aria-live="polite">{status}</p>{/if}
   {#if runs.length}
@@ -160,7 +158,7 @@
   }
   .how dt {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: 500;
   }
   .how dd {
     margin: 0 0 0.5rem;

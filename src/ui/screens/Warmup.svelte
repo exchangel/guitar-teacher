@@ -30,7 +30,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<header class="row head">
+<header class="flow head">
   <h1>Warm-up</h1>
   <span class="quiet">
     Four exercises, {settings.session.warmupSeconds} seconds each. They follow one another by themselves.
@@ -51,16 +51,16 @@
   {/each}
 </ol>
 
-<div class="row controls">
-  <button class="btn primary start" onclick={() => w.toggle()}>
+<div class="flow controls">
+  <button class="btn start" onclick={() => w.toggle()}>
     {w.running ? 'Stop' : 'Start'} <kbd>Space</kbd>
   </button>
   <div class="tempo">
     <span class="bpm num">{w.bpm}</span><span class="quiet">bpm</span>
-    <button class="btn" aria-label="Slower" onclick={() => w.nudge(-2)}>−</button>
-    <button class="btn" aria-label="Faster" onclick={() => w.nudge(2)}>+</button>
+    <button class="btn ghost small" aria-label="Slower" onclick={() => w.nudge(-2)}>−</button>
+    <button class="btn ghost small" aria-label="Faster" onclick={() => w.nudge(2)}>+</button>
   </div>
-  <label class="row" class:off={w.shown.open}>
+  <label class="flow" class:off={w.shown.open}>
     Start at fret
     <select
       value={w.startFret}
@@ -104,7 +104,7 @@
 <p class="more small">
   <span class="quiet">Not in today's four:</span>
   {#each extra as ex (ex.id)}
-    <button class="btn link" aria-pressed={w.shown === ex} onclick={() => w.select(ex)}>
+    <button class="link" aria-pressed={w.shown === ex} onclick={() => w.select(ex)}>
       {ex.title}
     </button>
   {/each}
@@ -129,8 +129,8 @@
     width: 100%;
     height: 100%;
     padding: 0.6rem 0.8rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--surface);
     text-align: left;
     cursor: pointer;
@@ -138,13 +138,13 @@
   .routine button[aria-pressed='true'] {
     border-color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--ink);
-    font-weight: 650;
+    font-weight: 500;
   }
   .routine .done .n {
     color: var(--clean);
   }
   .n {
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   .controls {
     gap: 2rem;
@@ -160,7 +160,8 @@
   .bpm {
     min-width: 2ch;
     font-size: var(--t-44);
-    font-weight: 700;
+    font-family: var(--head);
+    font-weight: 600;
     line-height: 1;
   }
   .exercise {

@@ -45,7 +45,7 @@
   const practiced = $derived(
     rhythmUnits.filter((u) => data?.attempts.some((a) => a.unitId === u.id)),
   );
-  /** Opens on what was practiced last, so the first look is never an empty chart. */
+  /** opens on what was practiced last, so the first look is never an empty chart. */
   const latest = (xs: RhythmAttempt[]) =>
     xs.reduce<RhythmAttempt | null>((a, b) => (a && a.at > b.at ? a : b), null);
   const unit = $derived(unitId ?? latest(data?.attempts ?? [])?.unitId ?? 'R1');
@@ -81,7 +81,7 @@
 
 <h1>Progress</h1>
 
-<div class="row filters">
+<div class="flow filters">
   <div class="seg" role="group" aria-label="Period">
     {#each [['30', '30 days'], ['90', '90 days'], ['all', 'All time']] as const as [id, label] (id)}
       <button aria-pressed={range === id} onclick={() => (range = id)}>{label}</button>
@@ -215,7 +215,7 @@
     )}: tempo gains, weakest cells, rushing or dragging by position, stalled song sections and ear
     accuracy.
   </p>
-  <button class="btn" onclick={() => void exportWeeklySummary()}>
+  <button class="btn ghost small" onclick={() => void exportWeeklySummary()}>
     Export weekly summary (JSON)
   </button>
 </section>
@@ -224,7 +224,7 @@
   .filters {
     margin-top: 1.25rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
   h2 {
     margin-bottom: 0.75rem;

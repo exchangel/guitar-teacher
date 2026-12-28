@@ -15,7 +15,7 @@ import { settings } from '../../settings/store.svelte';
 
 const REVIEW_AFTER_DAYS = 7;
 
-/** Collects what the planner needs from stored progress. */
+/** collects what the planner needs from stored progress. */
 export async function buildPlan(length: '30' | '60'): Promise<PlanBlock[]> {
   const today = dayOf();
   const byUnit = await attemptsByUnit();

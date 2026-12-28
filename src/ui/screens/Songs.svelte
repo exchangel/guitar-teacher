@@ -22,7 +22,7 @@
   const refresh = async () => (songs = await listSongs());
   onMount(refresh);
 
-  /** Reads a score into the library; `title` names it when added from the list. */
+  /** reads a score into the library; `title` names it when added from the list. */
   async function addFile(file: File, title?: string) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let info: ScoreInfo;
@@ -131,7 +131,7 @@
             <td class="num">{s.sections.length}</td>
             <td class="num">{best(s) ? `${best(s)}%` : ''}</td>
             <td>{last(s) ? shortDay(last(s)) : 'Not yet'}</td>
-            <td><button class="btn link quiet" onclick={() => void remove(s)}>Remove</button></td>
+            <td><button class="link" onclick={() => void remove(s)}>Remove</button></td>
           </tr>
         {/each}
       </tbody>
@@ -139,7 +139,7 @@
   {:else}
     <p class="quiet empty">
       No songs yet. Import a score you are learning, or
-      <button class="btn link" onclick={addDemo}>add a short demo study</button> to try the player.
+      <button class="link" onclick={addDemo}>add a short demo study</button> to try the player.
     </p>
   {/if}
 
@@ -152,16 +152,16 @@
     gap: 0.25rem;
     margin-top: 1.25rem;
     padding: 1.5rem;
-    border: 1.5px dashed var(--rule);
-    border-radius: var(--r-ctl);
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
     cursor: pointer;
   }
   .drop.over,
   .drop:hover {
-    border-color: var(--ink-2);
+    border-color: var(--ink-soft);
   }
   .drop:focus-within {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--needle);
     outline-offset: 2px;
   }
   .drop input {
@@ -175,7 +175,7 @@
   }
   .list a {
     color: inherit;
-    font-weight: 600;
+    font-weight: 500;
   }
   .empty {
     margin-top: 1.5rem;

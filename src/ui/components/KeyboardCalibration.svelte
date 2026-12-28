@@ -23,7 +23,7 @@
 
   async function run() {
     busy = true;
-    // A focused button would also react to Space or Enter.
+    // a focused button would also react to space or enter.
     (document.activeElement as HTMLElement | null)?.blur();
     status = `After four count-in clicks, tap ${key} on every click.`;
     const r = await clickRun(80, 4, 16, collect).catch((e: Error) => {
@@ -63,9 +63,11 @@
     For Tap mode. Measures how your key taps land against clicks you hear, so the offset can be
     removed from scores.
   </p>
-  <div class="row">
-    <button class="btn" disabled={busy || choosing} onclick={run}>Calibrate keyboard</button>
-    <button class="btn" disabled={busy} onclick={() => (choosing = !choosing)}>
+  <div class="flow">
+    <button class="btn ghost small" disabled={busy || choosing} onclick={run}>
+      Calibrate keyboard
+    </button>
+    <button class="btn ghost small" disabled={busy} onclick={() => (choosing = !choosing)}>
       {choosing ? 'Press a key…' : `Tap key: ${key}`}
     </button>
     <span class="small quiet num">Current offset: {settings.audio.keyboardOffsetMs} ms</span>

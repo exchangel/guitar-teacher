@@ -10,26 +10,27 @@
 
   interface Props {
     notes: TabNote[];
-    /** Open-string names, lowest first. */
+    /** open-string names, lowest first. */
     strings: string[];
-    /** Note being played now, or null. */
+    /** note being played now, or null. */
     current?: number | null;
   }
   let { notes, strings, current = null }: Props = $props();
 
   let ready = $state(false);
+  let room = $state(window.innerWidth);
   onMount(() => void loadMusicFont().then(() => (ready = true)));
 
   const GAP = 14;
   const TOP = 32;
   const LEFT = 26;
   const STEP = 26;
-  /** Drawn at one size, whatever the row length, so the page fits one screen. */
+  /** drawn at one size, whatever the row length, so the page fits one screen. */
   const SCALE = 1.36;
 
   const barW = NOTES_PER_BAR * STEP + 14;
   const barCount = $derived(notes.length / NOTES_PER_BAR);
-  const perLine = $derived(barCount % 3 === 0 ? 3 : 2);
+  const perLine = $derived(room < 600 ? 1 : barCount % 3 === 0 ? 3 : 2);
   const width = $derived(LEFT + perLine * barW);
   const height = TOP + GAP * 5 + 44;
   const rows = $derived.by(() => {
@@ -53,7 +54,7 @@
     i === strings.length - 1 && strings[i] === strings[0] ? strings[i]!.toLowerCase() : strings[i];
 </script>
 
-<div class="tab" class:ready>
+<div class="tab" class:ready bind:clientWidth={room}>
   {#each rows as row, r (r)}
     {@const bars = Math.ceil(row.notes.length / NOTES_PER_BAR)}
     <svg
@@ -113,7 +114,7 @@
     height: auto;
   }
   .line {
-    stroke: var(--ink-2);
+    stroke: var(--ink-soft);
     stroke-width: 1;
     opacity: 0.6;
   }
@@ -124,7 +125,7 @@
   .name,
   .count {
     font-size: 11px;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
   }
   .count {
     text-anchor: middle;
@@ -134,7 +135,7 @@
   }
   .chord {
     font-size: 12px;
-    font-weight: 650;
+    font-weight: 500;
     fill: var(--ink);
   }
   .slur {
@@ -147,7 +148,7 @@
   }
   .fret {
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 500;
     text-anchor: middle;
     fill: var(--ink);
   }
@@ -155,7 +156,7 @@
     font-family: 'Music Glyphs';
     font-size: 22px;
     text-anchor: middle;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
   }
   .now .bg {
     fill: var(--early);

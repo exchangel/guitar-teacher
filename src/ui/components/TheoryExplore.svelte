@@ -46,7 +46,7 @@
 
 <Fretboard {tuning} {frets} capo={v.capo} {marks} {range} />
 
-<div class="row controls">
+<div class="flow controls">
   <select bind:value={v.scaleId} aria-label="Scale">
     <optgroup label="Scales">
       {#each SCALES.filter((s) => !s.isMode) as s (s.id)}<option value={s.id}>
@@ -72,7 +72,7 @@
   <select bind:value={v.tuningId} aria-label="Tuning">
     {#each TUNINGS as t (t.id)}<option value={t.id}>{t.label}</option>{/each}
   </select>
-  <label class="row">
+  <label class="flow">
     Capo <input type="number" min="0" max="9" bind:value={v.capo} class="num" />
   </label>
 </div>
@@ -97,7 +97,7 @@
         </button>
       {/each}
     </div>
-    <div class="row">
+    <div class="flow">
       <label><input type="checkbox" bind:checked={v.sevenths} /> Sevenths</label>
       <label><input type="checkbox" bind:checked={v.caged} /> CAGED shapes</label>
       <label><input type="checkbox" bind:checked={v.lock} /> Only frets</label>
@@ -161,16 +161,16 @@
   .scale small {
     margin-left: 0.2rem;
     font-size: var(--t-14);
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   .scale .color {
     color: var(--late);
-    font-weight: 700;
+    font-weight: 500;
   }
   .scale em {
     font-style: normal;
     font-size: var(--t-14);
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   .lower {
     display: grid;
@@ -187,8 +187,8 @@
     display: grid;
     gap: 0.125rem;
     padding: 0.5rem 0.25rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
@@ -200,14 +200,14 @@
   }
   .roman {
     font-size: var(--t-20);
-    font-weight: 700;
+    font-weight: 500;
   }
   .sym {
     font-size: var(--t-14);
   }
   .note {
     margin: 0;
-    color: var(--ink-2);
+    color: var(--ink-soft);
     font-size: var(--t-14);
     max-width: 60ch;
   }

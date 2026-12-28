@@ -46,17 +46,17 @@
   <p class="quiet">
     Everything stays in this browser. A backup holds settings, history, songs and recordings.
   </p>
-  <div class="row">
-    <button class="btn" onclick={backup}>Download backup</button>
-    <label class="btn">
+  <div class="flow">
+    <button class="btn ghost small" onclick={backup}>Download backup</button>
+    <label class="btn ghost small">
       Restore backup<input type="file" accept=".json" hidden onchange={restore} />
     </label>
-    <button class="btn" onclick={exportSettings}>Export settings</button>
-    <label class="btn">
+    <button class="btn ghost small" onclick={exportSettings}>Export settings</button>
+    <label class="btn ghost small">
       Import settings<input type="file" accept=".json" hidden onchange={importSettings} />
     </label>
     <button
-      class="btn"
+      class="btn ghost small"
       onclick={() => confirm('Reset all settings to defaults?') && resetSettings()}
     >
       Reset settings

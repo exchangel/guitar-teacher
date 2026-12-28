@@ -88,7 +88,7 @@
   }
   .verdict {
     font-size: var(--t-20);
-    font-weight: 650;
+    font-weight: 500;
   }
   .stats {
     display: flex;
@@ -98,11 +98,11 @@
   }
   dt {
     font-size: var(--t-14);
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   dd {
     margin: 0;
     font-size: var(--t-20);
-    font-weight: 650;
+    font-weight: 500;
   }
 </style>

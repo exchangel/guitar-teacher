@@ -22,7 +22,7 @@
   let view = $state<'quiz' | 'explore'>('quiz');
   let droneStop = $state.raw<(() => void) | null>(null);
 
-  /** What the round played, written out once it is answered. */
+  /** what the round played, written out once it is answered. */
   const score = $derived.by(() => {
     const q = t.question;
     const f = t.feedback;
@@ -69,7 +69,7 @@
   const press = (d: string) => void (view === 'quiz' ? t.answer(d) : t.explore(d));
 
   listenForAnswers((n) => {
-    // The guitar hears the app too, so it answers only once the note has rung out.
+    // the guitar hears the app too, so it answers only once the note has rung out.
     if (view !== 'quiz' || t.phase !== 'answer') return;
     const d = degreeForChroma(n.midi % 12, tonicMidi(t.tonic) % 12, t.stage.degrees);
     if (d) void t.answer(d);
@@ -98,7 +98,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<header class="row head">
+<header class="flow head">
   <h1>Ear</h1>
   <select
     value={t.stageId}
@@ -117,7 +117,7 @@
   </div>
   <p class="key">
     Key of <strong>{prettyNote(t.tonic)} {t.stage.mode}</strong>
-    <button class="btn link" onclick={newKey}>New key</button>
+    <button class="link" onclick={newKey}>New key</button>
   </p>
 </header>
 
@@ -126,9 +126,9 @@
 {#if view === 'quiz'}
   <EarRound {t} />
 {:else}
-  <div class="row lead">
-    <button class="btn" onclick={cadence}>Play the chords</button>
-    <button class="btn" onclick={toggleDrone}>
+  <div class="flow lead">
+    <button class="btn ghost small" onclick={cadence}>Play the chords</button>
+    <button class="btn ghost small" onclick={toggleDrone}>
       {droneStop ? 'Stop the drone' : 'Hold the home note'}
     </button>
     <span class="quiet">Then play the steps one by one and compare each with home.</span>
@@ -150,8 +150,8 @@
 </div>
 
 {#if view === 'quiz'}
-  <div class="row">
-    <button class="btn" class:primary={t.phase === 'idle'} onclick={() => t.main()}>
+  <div class="flow">
+    <button class="btn" class:ghost={t.phase !== 'idle'} onclick={() => t.main()}>
       {t.phase === 'idle' ? 'Start' : t.phase === 'feedback' ? 'Next' : 'Hear it again'}
       <kbd>Space</kbd>
     </button>
@@ -164,9 +164,9 @@
     {/if}
   </div>
   {#if t.promoted}
-    <p class="row promoted">
+    <p class="flow promoted">
       <strong class="ok">Next stage unlocked.</strong>
-      <button class="btn primary" onclick={() => t.nextStage()}>
+      <button class="btn" onclick={() => t.nextStage()}>
         {earStages[t.unlocked]?.title}
       </button>
     </p>
@@ -181,7 +181,7 @@
   .key {
     margin-left: auto;
   }
-  .key .btn {
+  .key .link {
     margin-left: 0.75rem;
   }
   .lead {
@@ -197,10 +197,10 @@
     min-width: 4.5rem;
     padding: 0.9rem 1rem;
     font-size: var(--t-28);
-    font-weight: 650;
+    font-weight: 500;
     line-height: 1.2;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-ctl);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     background: var(--surface);
     cursor: pointer;
   }
@@ -208,7 +208,7 @@
     display: block;
     font-size: var(--t-14);
     font-weight: 400;
-    color: var(--ink-2);
+    color: var(--ink-soft);
   }
   .pad.right small,
   .pad.wrong small {
@@ -226,8 +226,8 @@
     color: #fff;
   }
   .pad.wrong {
-    background: var(--miss);
-    border-color: var(--miss);
+    background: var(--warn);
+    border-color: var(--warn);
     color: #fff;
   }
   .score {

@@ -10,19 +10,19 @@ export interface DetectorOptions {
 }
 
 export interface Onset {
-  /** Sample index (same clock as the frames passed to `process`). */
+  /** sample index (same clock as the frames passed to `process`). */
   frame: number;
   strength: number;
 }
 
 const HISTORY = 4096;
 const BLOCK = 32;
-/** Blocks (of BLOCK/2 hop) in the refinement baseline: ~5 ms at 48 kHz. */
+/** blocks (of BLOCK/2 hop) in the refinement baseline: ~5 ms at 48 kHz. */
 const BASELINE = 16;
 
 /**
- * Spectral-flux onset detector with an adaptive threshold and a refractory period.
- * A detected peak is refined in the time domain to the block where energy rises fastest,
+ * spectral-flux onset detector with an adaptive threshold and a refractory period.
+ * a detected peak is refined in the time domain to the block where energy rises fastest,
  * which removes most of the hop-size quantization.
  */
 export class OnsetDetector {
@@ -61,7 +61,7 @@ export class OnsetDetector {
     this.o = { ...this.o, ...o };
   }
 
-  /** Feeds samples whose first sample has index `startFrame`; returns onsets found. */
+  /** feeds samples whose first sample has index `startFrame`; returns onsets found. */
   process(samples: Float32Array, startFrame: number): Onset[] {
     const out: Onset[] = [];
     for (let i = 0; i < samples.length; i++) {
@@ -99,7 +99,7 @@ export class OnsetDetector {
     const rms = Math.sqrt(energy / this.size);
     this.fluxes.push(rms < this.gate() ? 0 : flux);
     if (this.fluxes.length > 64) this.fluxes.shift();
-    // Skip the first frames while the window fills from silence.
+    // skip the first frames while the window fills from silence.
     if (++this.frames < this.size / this.hop + 4) return null;
     return this.pickPeak(end - this.hop);
   }
@@ -109,7 +109,7 @@ export class OnsetDetector {
     return 10 ** ((-40 - 26 * this.o.sensitivity) / 20);
   }
 
-  /** Checks whether the previous frame (ending at `prevEnd`) is a peak above the threshold. */
+  /** checks whether the previous frame (ending at `prevEnd`) is a peak above the threshold. */
   private pickPeak(prevEnd: number): Onset | null {
     const f = this.fluxes;
     const n = f.length - 2;
@@ -127,8 +127,8 @@ export class OnsetDetector {
   }
 
   /**
-   * Finds the block where high-passed energy jumps most above the preceding few ms.
-   * The first difference favors the broadband pick attack over a ringing low note.
+   * finds the block where high-passed energy jumps most above the preceding few ms.
+   * the first difference favors the broadband pick attack over a ringing low note.
    */
   private refine(prevEnd: number): number {
     const step = BLOCK / 2;

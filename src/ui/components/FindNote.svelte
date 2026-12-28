@@ -30,7 +30,7 @@
   }
 </script>
 
-<div class="row">
+<div class="flow">
   <div class="seg" role="group" aria-label="Strings">
     <button aria-pressed={q.strings === 'low'} onclick={() => setStrings('low')}>
       Low E and A
@@ -63,8 +63,8 @@
   onpick={(s, f) => q.pick(s, f)}
 />
 
-<div class="row foot">
-  <button class="btn" onclick={showAnswerOrNext}>
+<div class="flow foot">
+  <button class="btn ghost small" onclick={showAnswerOrNext}>
     {q.answered ? 'Next note' : 'Show me'} <kbd>Space</kbd>
   </button>
   {#if q.answered === 'wrong'}<NextIn countdown={q.countdown} />{/if}

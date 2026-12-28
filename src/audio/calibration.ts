@@ -9,23 +9,23 @@ export interface TapRun {
 }
 
 export interface TapWindow {
-  /** How far before a click an answer may land, as a share of the click interval. */
+  /** how far before a click an answer may land, as a share of the click interval. */
   early: number;
-  /** How far after it. */
+  /** how far after it. */
   late: number;
 }
 
 /**
- * An input's latency is always positive, so by default a click takes the first
- * onset from just before it up to 60% of the interval after it. Key taps have
+ * an input's latency is always positive, so by default a click takes the first
+ * onset from just before it up to 60% of the interval after it. key taps have
  * no such delay and people tend to tap ahead of a click: use a centered window.
  */
 export const AUDIO_WINDOW: TapWindow = { early: 0.07, late: 0.6 };
 export const KEY_WINDOW: TapWindow = { early: 0.45, late: 0.45 };
 
 /**
- * One tap-test run: onsets vs. scheduled click times (seconds, same clock).
- * The median offset is the system latency (plus a constant human share).
+ * one tap-test run: onsets vs. scheduled click times (seconds, same clock).
+ * the median offset is the system latency (plus a constant human share).
  */
 export function analyzeTapRun(
   clicks: readonly number[],
@@ -54,7 +54,7 @@ export function analyzeTapRun(
 
 export interface Calibration {
   latencyMs: number;
-  /** Max minus min of the run medians: how repeatable the device is. */
+  /** max minus min of the run medians: how repeatable the device is. */
   spreadMs: number;
   jitterMs: number;
   matchRate: number;
@@ -72,7 +72,7 @@ export function combineRuns(runs: readonly TapRun[]): Calibration {
 }
 
 /**
- * A hand can't hit within ±3 ms of a click, so a tighter run means the input
+ * a hand can't hit within ±3 ms of a click, so a tighter run means the input
  * heard the click itself (a microphone near the speakers), not the guitar.
  */
 export function heardClick(jitterMs: number): boolean {
@@ -84,14 +84,14 @@ export interface Reliability {
   detected: number;
   missed: number;
   extra: number;
-  /** Extras that came right after a detected note: one pick counted twice. */
+  /** extras that came right after a detected note: one pick counted twice. */
   doubled: number;
   rate: number;
 }
 
 const DOUBLE_GAP = 0.12;
 
-/** Onset reliability: expected notes vs. latency-corrected onsets. */
+/** onset reliability: expected notes vs. latency-corrected onsets. */
 export function reliability(
   expected: readonly number[],
   correctedOnsets: readonly number[],

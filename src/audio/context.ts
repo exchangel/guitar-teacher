@@ -1,6 +1,6 @@
 let ctx: AudioContext | null = null;
 
-/** Shared AudioContext. Create/resume it from a user gesture. */
+/** shared AudioContext. create/resume it from a user gesture. */
 export function audioContext(): AudioContext {
   if (!ctx) ctx = new AudioContext({ latencyHint: 'interactive' });
   return ctx;
@@ -13,7 +13,7 @@ export async function resumeAudio(): Promise<AudioContext> {
 }
 
 /**
- * Browsers keep audio blocked until the first key or click. Starting it right then
+ * browsers keep audio blocked until the first key or click. starting it right then
  * also lets anything already waiting for audio, such as the guitar input, go on.
  */
 export function unlockAudioOnFirstGesture(): void {
@@ -27,7 +27,7 @@ export function unlockAudioOnFirstGesture(): void {
 }
 
 /**
- * Converts a performance.now()-based timestamp (e.g. KeyboardEvent.timeStamp)
+ * converts a performance.now()-based timestamp (e.g. KeyboardEvent.timeStamp)
  * to AudioContext time as heard at the speakers, via getOutputTimestamp().
  */
 export function perfToContextTime(perfMs: number): number {

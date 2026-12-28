@@ -13,7 +13,7 @@ function load(): Settings {
   }
 }
 
-/** App-wide reactive settings, persisted to localStorage on every change. */
+/** app-wide reactive settings, persisted to localStorage on every change. */
 export const settings: Settings = $state(load());
 
 $effect.root(() => {

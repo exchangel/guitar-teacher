@@ -7,27 +7,27 @@ export type NoteValue = 1 | 2 | 4 | 8 | 16;
 
 export interface NoteSymbol {
   kind: 'note' | 'rest';
-  /** Start and length in quarter notes from the bar line. */
+  /** start and length in quarter notes from the bar line. */
   start: number;
   length: number;
   value: NoteValue;
   dotted: boolean;
-  /** Index into the exercise's played notes; null for rests and tied continuations. */
+  /** index into the exercise's played notes; null for rests and tied continuations. */
   noteIndex: number | null;
-  /** Tied to the next note. */
+  /** tied to the next note. */
   tie: boolean;
-  /** Beat (pulse group) the symbol starts in. */
+  /** beat (pulse group) the symbol starts in. */
   group: number;
   triplet: boolean;
-  /** A rest filling the whole bar, drawn in the middle of it. */
+  /** a rest filling the whole bar, drawn in the middle of it. */
   barRest: boolean;
 }
 
 export interface BarNotation {
   symbols: NoteSymbol[];
-  /** Runs of symbol indexes joined by a beam. */
+  /** runs of symbol indexes joined by a beam. */
   beams: number[][];
-  /** Triplet beats: start and end in quarter notes from the bar line. */
+  /** triplet beats: start and end in quarter notes from the bar line. */
   triplets: { start: number; end: number }[];
 }
 
@@ -58,7 +58,7 @@ function valueOf(length: number, triplet: boolean) {
   return p ? { value: p[1], dotted: p[2], triplet: false } : null;
 }
 
-/** A note too long for one symbol becomes tied pieces, longest first. */
+/** a note too long for one symbol becomes tied pieces, longest first. */
 function notePieces(length: number, triplet: boolean): number[] {
   if (valueOf(length, triplet)) return [length];
   const out: number[] = [];
@@ -72,7 +72,7 @@ function notePieces(length: number, triplet: boolean): number[] {
 }
 
 /**
- * Rests show where the beat is: no dotted rests inside a beat, and each piece
+ * rests show where the beat is: no dotted rests inside a beat, and each piece
  * starts on a multiple of its own length (an 8th rest then a 16th, not a dotted 8th).
  */
 function restPieces(start: number, length: number, beat: number, triplet: boolean): number[] {
@@ -100,7 +100,7 @@ function symbol(
   return { kind, start, length, ...v, group, noteIndex: null, tie: false, barRest: false };
 }
 
-/** Whole beats tied together become one longer note (two tied quarters: a half note). */
+/** whole beats tied together become one longer note (two tied quarters: a half note). */
 function mergeHeldBeats(symbols: NoteSymbol[], groups: number[]): NoteSymbol[] {
   if (groups.some((g) => !near(g, groups[0]!))) return symbols;
   const beat = groups[0]!;
@@ -122,7 +122,7 @@ function mergeHeldBeats(symbols: NoteSymbol[], groups: number[]): NoteSymbol[] {
   return out;
 }
 
-/** A silent bar is one whole rest; in 4/4, two silent beats on 1-2 or 3-4 are a half rest. */
+/** a silent bar is one whole rest; in 4/4, two silent beats on 1-2 or 3-4 are a half rest. */
 function mergeRests(symbols: NoteSymbol[], groups: number[], barLen: number): NoteSymbol[] {
   if (symbols.every((s) => s.kind === 'rest')) {
     return [{ ...symbol('rest', 0, barLen, 0, false), value: 1, dotted: false, barRest: true }];
@@ -141,7 +141,7 @@ function mergeRests(symbols: NoteSymbol[], groups: number[], barLen: number): No
   return out;
 }
 
-/** Short notes in the same beat share a beam; a rest or a longer note breaks it. */
+/** short notes in the same beat share a beam; a rest or a longer note breaks it. */
 function beamsOf(symbols: NoteSymbol[]): number[][] {
   const beams: number[][] = [];
   let run: number[] = [];
@@ -158,7 +158,7 @@ function beamsOf(symbols: NoteSymbol[]): number[][] {
   return beams;
 }
 
-/** Standard notation for every bar of an exercise. */
+/** standard notation for every bar of an exercise. */
 export function notate(ex: Exercise): BarNotation[] {
   const groups = getMeter(ex.meterId).groups;
   const barLen = groups.reduce((a, b) => a + b, 0);
@@ -196,7 +196,7 @@ export function notate(ex: Exercise): BarNotation[] {
         });
         if (seg.kind === 'note') noteIndex++;
       }
-      // A beat of triplet grid that holds one plain quarter needs no "3".
+      // a beat of triplet grid that holds one plain quarter needs no "3".
       if (symbols.slice(first).some((s) => s.triplet)) {
         triplets.push({ start: beatStart, end: beatStart + beat });
       }
@@ -211,7 +211,7 @@ export type SecondaryBeam =
   { kind: 'full'; from: number; to: number } | { kind: 'stub'; at: number; dir: 1 | -1 };
 
 /**
- * The second beam of a beamed group: across neighboring 16ths, or a short stub
+ * the second beam of a beamed group: across neighboring 16ths, or a short stub
  * on a lone 16th, pointing into the group.
  */
 export function secondaryBeams(values: readonly NoteValue[]): SecondaryBeam[] {

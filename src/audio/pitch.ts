@@ -17,7 +17,7 @@ export interface StableNote {
 }
 
 /**
- * Turns noisy frame-by-frame pitch readings into note events: a note is reported
+ * turns noisy frame-by-frame pitch readings into note events: a note is reported
  * once after it stays on the same semitone for `frames` readings, and again only
  * after silence or a different note.
  */
@@ -55,7 +55,7 @@ export class PitchStabilizer {
   }
 }
 
-/** Tracks pitch on an input source; calls back with stable notes. Returns a stop function. */
+/** tracks pitch on an input source; calls back with stable notes. returns a stop function. */
 export function trackPitch(source: AudioNode, onNote: (n: StableNote) => void): () => void {
   const c = audioContext();
   const analyser = c.createAnalyser();

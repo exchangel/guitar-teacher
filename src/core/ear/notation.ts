@@ -6,12 +6,12 @@ export type Clef = 'treble' | 'bass';
 
 export interface StaffNote {
   midi: number;
-  /** Spelled pitch with octave, e.g. "Eb4". */
+  /** spelled pitch with octave, e.g. "Eb4". */
   name: string;
   clef: Clef;
-  /** Diatonic steps above the bottom line of its staff (0 = bottom line, 8 = top line). */
+  /** diatonic steps above the bottom line of its staff (0 = bottom line, 8 = top line). */
   pos: number;
-  /** Accidental to print (-2..2, 0 = natural), or null when the key or bar already says it. */
+  /** accidental to print (-2..2, 0 = natural), or null when the key or bar already says it. */
   accidental: number | null;
 }
 
@@ -19,9 +19,9 @@ export type ChordRole = 'cadence' | 'heard' | 'answer' | 'resolution';
 
 export interface ScoreChord {
   notes: StaffNote[];
-  /** Roman numeral or scale degree. */
+  /** roman numeral or scale degree. */
   label: string;
-  /** Note name without octave, e.g. "Eb". */
+  /** note name without octave, e.g. "eb". */
   name: string;
   role: ChordRole;
 }
@@ -29,7 +29,7 @@ export interface ScoreChord {
 export interface EarScore {
   tonic: string;
   mode: KeyMode;
-  /** Sharps (positive) or flats (negative) in the key signature. */
+  /** sharps (positive) or flats (negative) in the key signature. */
   fifths: number;
   bars: ScoreChord[][];
 }
@@ -38,28 +38,28 @@ export interface EarRound {
   tonic: string;
   mode: KeyMode;
   cadence: 'I-IV-V-I' | 'I-V-I';
-  /** Midi note of the tonic the cadence is built on. */
+  /** midi note of the tonic the cadence is built on. */
   root: number;
   heard: { midi: number; degree: string };
-  /** The wrong answer as it was played back, if any. */
+  /** the wrong answer as it was played back, if any. */
   answered?: { midi: number; degree: string };
   resolution: boolean;
 }
 
 const DEGREE_OF = ['1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7'];
 const LETTERS = 'CDEFGAB';
-/** Diatonic step of each staff's bottom line: E4 and G2. */
+/** diatonic step of each staff's bottom line: E4 and G2. */
 const BOTTOM: Record<Clef, number> = { treble: 2 + 7 * 4, bass: 4 + 7 * 2 };
 const SHARP_ORDER = 'FCGDAEB';
 const FLAT_ORDER = 'BEADGCF';
 
-/** Minor keys that would need double flats are written as their sharp twins. */
+/** minor keys that would need double flats are written as their sharp twins. */
 export function keyTonic(tonic: string, mode: KeyMode): string {
   if (mode !== 'minor') return tonic;
   return { Db: 'C#', Ab: 'G#', Gb: 'F#' }[tonic] ?? tonic;
 }
 
-/** Tonal interval name of a scale degree ("b3" → "3m", "#4" → "4A"). */
+/** tonal interval name of a scale degree ("b3" → "3m", "#4" → "4A"). */
 export function degreeInterval(degree: string): string {
   const m = /^(b*|#*)([1-7])$/.exec(degree);
   if (!m) throw new Error(`Bad degree: ${degree}`);
@@ -73,7 +73,7 @@ export function degreeInterval(degree: string): string {
   return `${n}${quality}`;
 }
 
-/** The pitch `midi` spelled as `degree` of the key, with its octave (plain name if they disagree). */
+/** the pitch `midi` spelled as `degree` of the key, with its octave (plain name if they disagree). */
 export function spell(midi: number, tonic: string, degree: string): string {
   const pc = Note.transpose(tonic, degreeInterval(degree));
   for (let oct = Math.floor(midi / 12) - 2; oct <= Math.floor(midi / 12) + 1; oct++) {
@@ -91,7 +91,7 @@ function staffNote(name: string, midi: number): Omit<StaffNote, 'accidental'> {
   return { midi, name, clef, pos: step - BOTTOM[clef] };
 }
 
-/** Alteration the key signature gives each letter. */
+/** alteration the key signature gives each letter. */
 export function signatureAlterations(fifths: number): Record<string, number> {
   const out: Record<string, number> = {};
   for (const l of LETTERS) out[l] = 0;
@@ -100,7 +100,7 @@ export function signatureAlterations(fifths: number): Record<string, number> {
   return out;
 }
 
-/** Prints an accidental only where it differs from the key signature or an earlier one in the bar. */
+/** prints an accidental only where it differs from the key signature or an earlier one in the bar. */
 function withAccidentals(bar: { names: string[]; midis: number[] }[], fifths: number) {
   const key = signatureAlterations(fifths);
   const current = new Map<string, number>();
@@ -117,7 +117,7 @@ function withAccidentals(bar: { names: string[]; midis: number[] }[], fifths: nu
 
 const pc = (name: string) => Note.pitchClass(name);
 
-/** What an ear-training round played, written out: cadence, the note(s), the way home. */
+/** what an ear-training round played, written out: cadence, the note(s), the way home. */
 export function earScore(r: EarRound): EarScore {
   const tonic = keyTonic(r.tonic, r.mode);
   const fifths = keyAlteration(tonic, r.mode);

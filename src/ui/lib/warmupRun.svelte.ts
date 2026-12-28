@@ -22,20 +22,20 @@ import { clamp } from '../../core/util/stats';
 import { getKV, setKV } from '../../data/repo';
 import { settings } from '../../settings/store.svelte';
 
-/** How long an exercise picked from outside today's routine keeps repeating. */
+/** how long an exercise picked from outside today's routine keeps repeating. */
 const FREE_SECONDS = 600;
 
-/** State and actions of the warm-up: a routine that runs on one unbroken click. */
+/** state and actions of the warm-up: a routine that runs on one unbroken click. */
 export class WarmupRun {
   bpm = $state(60);
   startFret = $state(5);
-  /** The exercise shown, and playing while it runs. */
+  /** the exercise shown, and playing while it runs. */
   shown = $state.raw<WarmupExercise>(warmupExercises[0]!);
   running = $state(false);
   finished = $state(false);
-  /** Note to play now, or null. */
+  /** note to play now, or null. */
   note = $state<number | null>(null);
-  /** Beats until the exercise starts, while its lead-in bar clicks. */
+  /** beats until the exercise starts, while its lead-in bar clicks. */
   leadIn = $state(0);
   readonly order = orderForDay(dayOf());
   readonly today = routineForDay(dayOf(), warmupExercises);
@@ -43,7 +43,7 @@ export class WarmupRun {
   notes = $derived(this.notesOf(this.shown));
   private metro: Metronome | null = null;
   private stopNotes: (() => void) | null = null;
-  /** Counts starts, so a start that is overtaken by a stop does nothing. */
+  /** counts starts, so a start that is overtaken by a stop does nothing. */
   private starts = 0;
 
   async init(): Promise<void> {
@@ -59,7 +59,7 @@ export class WarmupRun {
     return this.running ? this.stop() : this.start();
   }
 
-  /** Runs today's routine from the exercise shown, or loops one from outside it. */
+  /** runs today's routine from the exercise shown, or loops one from outside it. */
   async start(): Promise<void> {
     const id = ++this.starts;
     if (this.finished) this.shown = this.today[0]!;
@@ -95,7 +95,7 @@ export class WarmupRun {
     this.leadIn = Math.min(BEATS_PER_BAR, at.leadIn);
   }
 
-  /** Sounds the written notes under the click. */
+  /** sounds the written notes under the click. */
   private playGuide(exercises: WarmupExercise[], timeline: Segment[], metro: Metronome): void {
     const notes = exercises.map((e) => this.notesOf(e));
     function* sounds() {
@@ -127,7 +127,7 @@ export class WarmupRun {
     this.leadIn = 0;
   }
 
-  /** Applies a change; a running routine carries on from the same exercise. */
+  /** applies a change; a running routine carries on from the same exercise. */
   private change(apply: () => void): void {
     const wasRunning = this.running;
     if (wasRunning) this.stop();

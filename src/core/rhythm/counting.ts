@@ -1,6 +1,6 @@
 import type { Grid } from './cells';
 
-/** Syllables per subdivision. "#" is replaced by the beat number. */
+/** syllables per subdivision. "#" is replaced by the beat number. */
 export interface CountingSystem {
   id: string;
   label: string;
@@ -42,7 +42,7 @@ export const COUNTING_SYSTEMS: CountingSystem[] = [
 
 const GROUP_SYLLABLES: Record<number, string[]> = { 2: ['ta', 'ka'], 3: ['ta', 'ki', 'ta'] };
 
-/** Builds a custom system from space-separated syllables, e.g. "# e + a" and "# trip let". */
+/** builds a custom system from space-separated syllables, e.g. "# e + a" and "# trip let". */
 export function customSystem(sixteenth: string, triplet: string): CountingSystem {
   const s = sixteenth.trim().split(/\s+/);
   const t = triplet.trim().split(/\s+/);
@@ -69,7 +69,7 @@ export interface SyllableContext {
   slotIndex: number;
   slotCount: number;
   beatNumber: number;
-  /** Show odd-meter group syllables (ta-ka / ta-ki-ta) for 8th-note groups. */
+  /** show odd-meter group syllables (ta-ka / ta-ki-ta) for 8th-note groups. */
   groupSyllables?: boolean;
 }
 

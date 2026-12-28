@@ -6,7 +6,7 @@ import { getMeter } from './meter';
 
 export interface GenerateOptions {
   bars: number;
-  /** Share of beats drawn from the unit's new cells (rest from review units). */
+  /** share of beats drawn from the unit's new cells (rest from review units). */
   newRatio: number;
   rng: Rng;
   meterId?: string;
@@ -66,8 +66,8 @@ function generateOnce(unit: RhythmUnit, review: string[], o: GenerateOptions, me
 }
 
 /**
- * Builds a practice exercise: the unit's new cells interleaved with review cells.
- * Retries a few times so every new cell that fits the meter appears at least once.
+ * builds a practice exercise: the unit's new cells interleaved with review cells.
+ * retries a few times so every new cell that fits the meter appears at least once.
  */
 export function generateExercise(
   unit: RhythmUnit,

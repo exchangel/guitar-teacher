@@ -8,14 +8,14 @@ export type Range = '30' | '90' | 'all';
 export const sinceDay = (range: Range) =>
   range === 'all' ? '0000-00-00' : addDays(dayOf(), 1 - Number(range));
 
-/** Everything the progress screen draws, for one date range. */
+/** everything the progress screen draws, for one date range. */
 export async function loadProgress(range: Range) {
   const since = sinceDay(range);
   const [attempts, ear, theory, practice, songs] = await Promise.all([
     db.attempts.where('day').aboveOrEqual(since).toArray(),
     db.earAnswers.where('day').aboveOrEqual(since).toArray(),
     db.theoryAnswers.where('day').aboveOrEqual(since).toArray(),
-    // Weekly minutes always cover the last eight weeks.
+    // weekly minutes always cover the last eight weeks.
     db.practice.where('day').aboveOrEqual(addDays(dayOf(), -63)).toArray(),
     db.songs.toArray(),
   ]);
@@ -24,7 +24,7 @@ export async function loadProgress(range: Range) {
 
 export type ProgressData = Awaited<ReturnType<typeof loadProgress>>;
 
-/** The last 7 days as compact JSON, for review outside the app. */
+/** the last 7 days as compact JSON, for review outside the app. */
 export async function exportWeeklySummary(): Promise<void> {
   const [attempts, songRuns, songs, earAnswers, practice] = await Promise.all([
     db.attempts.toArray(),

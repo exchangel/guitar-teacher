@@ -9,18 +9,18 @@
   interface Props {
     ex: Exercise;
     expanded: Expanded;
-    /** Per slot (same order as expanded.slots). */
+    /** per slot (same order as expanded.slots). */
     syllables: string[];
     windowSec: number;
     /** note index → deviation in seconds */
     hits: Map<number, number>;
     missed?: Set<number>;
-    /** Extra onsets, in quarter notes from the start. */
+    /** extra onsets, in quarter notes from the start. */
     extras?: number[];
     cursor?: number | null;
     showCounting?: boolean;
     showPicking?: boolean;
-    /** Deviation shown as on time (ms). */
+    /** deviation shown as on time (ms). */
     tolerance?: number;
   }
 
@@ -39,11 +39,12 @@
   }: Props = $props();
 
   let ready = $state(false);
+  let width = $state(window.innerWidth);
   onMount(() => void loadMusicFont().then(() => (ready = true)));
 
   const bars = $derived(notate(ex));
   const bl = $derived(expanded.barLength);
-  const l = $derived(staffLayout(bl, bars.length));
+  const l = $derived(staffLayout(bl, bars.length, width < 600));
   const ties = $derived(tiesOf(bars, l));
   const sig = $derived(timeSignature(getMeter(ex.meterId)));
   const slotIndex = $derived(new Map(expanded.slots.map((s, i) => [s, i])));
@@ -57,7 +58,7 @@
   };
   const head = (s: NoteSymbol) =>
     s.value === 1 ? GLYPH.noteWhole : s.value === 2 ? GLYPH.noteHalf : GLYPH.noteBlack;
-  // A shift equal to the scoring window lands half a 16th away.
+  // a shift equal to the scoring window lands half a 16th away.
   const dx = (dev: number) => Math.max(-1, Math.min(1, dev / windowSec)) * 14;
   const tone = (dev: number) =>
     Math.abs(dev * 1000) <= tolerance ? 'on' : dev < 0 ? 'early' : 'late';
@@ -66,7 +67,7 @@
   const rowEnd = (row: number[]) => l.barX(row.at(-1)!) + l.barWidth;
 </script>
 
-<div class="staff" class:ready>
+<div class="staff" class:ready bind:clientWidth={width}>
   {#each l.rows as row, r (r)}
     <svg
       viewBox="0 0 {l.width} {Y.height}"
@@ -245,29 +246,29 @@
   .tuplet {
     font-size: 12px;
     font-style: italic;
-    font-weight: 700;
+    font-weight: 500;
     text-anchor: middle;
     fill: var(--ink);
   }
   .bar-no {
     font-size: 11px;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
   }
   .strip,
   .tick {
-    stroke: var(--rule);
+    stroke: var(--line);
     stroke-width: 1.5;
   }
   .count {
     font-size: 15px;
     text-anchor: middle;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
     opacity: 0.6;
   }
   .count.on {
     fill: var(--ink);
     opacity: 1;
-    font-weight: 650;
+    font-weight: 500;
   }
   .hit {
     stroke: var(--paper);
@@ -284,12 +285,12 @@
   }
   .miss {
     fill: none;
-    stroke: var(--miss);
+    stroke: var(--warn);
     stroke-width: 2;
     stroke-dasharray: 3 3;
   }
   .extra {
-    stroke: var(--ink-2);
+    stroke: var(--ink-soft);
     stroke-width: 2;
   }
   .cursor {

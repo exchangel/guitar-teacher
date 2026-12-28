@@ -9,7 +9,7 @@
   let ready = $state(false);
   onMount(() => void loadMusicFont().then(() => (ready = true)));
 
-  /** Staff space; the music font's em is four of them. */
+  /** staff space; the music font's em is four of them. */
   const SP = 9;
   const BOTTOM: Record<Clef, number> = { treble: 84, bass: 84 + 4 * SP + 66 };
   const COL = 54;
@@ -17,7 +17,7 @@
   const y = (clef: Clef, pos: number) => BOTTOM[clef] - (pos * SP) / 2;
   const lines = (clef: Clef) => [0, 2, 4, 6, 8].map((p) => y(clef, p));
 
-  // Key signature positions on the treble staff; the bass staff sits two steps lower.
+  // key signature positions on the treble staff; the bass staff sits two steps lower.
   const SHARPS = [8, 5, 9, 6, 3, 7, 4];
   const FLATS = [4, 7, 3, 6, 2, 5, 1];
   const sigPos = (clef: Clef) =>
@@ -35,7 +35,7 @@
   };
 
   const start = $derived(52 + Math.abs(score.fifths) * 10 + 14);
-  /** Column x for each chord, with a barline gap between bars. */
+  /** column x for each chord, with a barline gap between bars. */
   const columns = $derived.by(() => {
     const out: { chord: ScoreChord; x: number }[] = [];
     const bars: number[] = [];
@@ -53,7 +53,7 @@
     return { out, bars, width: x - COL / 2 + 14 };
   });
 
-  /** Ledger lines a note needs above or below its staff. */
+  /** ledger lines a note needs above or below its staff. */
   function ledgers(n: StaffNote): number[] {
     const out: number[] = [];
     for (let p = -2; p >= n.pos; p -= 2) out.push(p);
@@ -143,11 +143,11 @@
   }
   .line,
   .ledger {
-    stroke: var(--ink-2);
+    stroke: var(--ink-soft);
     stroke-width: 1;
   }
   .bar {
-    stroke: var(--ink-2);
+    stroke: var(--ink-soft);
     stroke-width: 1.2;
   }
   .bar.end {
@@ -167,17 +167,17 @@
   .label,
   .name {
     text-anchor: middle;
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
   }
   .label {
     font-size: 16px;
-    font-weight: 650;
+    font-weight: 500;
   }
   .name {
     font-size: 13px;
   }
   .cadence .m {
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
   }
   .heard .m,
   .heard .label {
@@ -190,9 +190,9 @@
   .answer .m,
   .answer .label,
   .answer .name {
-    fill: var(--miss);
+    fill: var(--warn);
   }
   .resolution .m {
-    fill: var(--ink-2);
+    fill: var(--ink-soft);
   }
 </style>

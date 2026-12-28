@@ -35,7 +35,7 @@ async function decodeRow(row: Record<string, unknown>): Promise<Record<string, u
   return out;
 }
 
-/** Everything (settings, history, songs, recordings) in one JSON file. */
+/** everything (settings, history, songs, recordings) in one JSON file. */
 export async function exportBackup(settings: unknown): Promise<Blob> {
   const tables: Record<string, unknown[]> = {};
   for (const name of TABLES) {
@@ -52,7 +52,7 @@ export async function exportBackup(settings: unknown): Promise<Blob> {
   return new Blob([JSON.stringify(data)], { type: 'application/json' });
 }
 
-/** Replaces all data with a backup. Returns the backup's settings. */
+/** replaces all data with a backup. returns the backup's settings. */
 export async function importBackup(file: Blob): Promise<unknown> {
   const data = JSON.parse(await file.text()) as {
     format?: string;

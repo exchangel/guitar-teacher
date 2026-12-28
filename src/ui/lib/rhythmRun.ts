@@ -19,7 +19,7 @@ export interface RunSetup {
   windowCapMs: number;
   /** KeyboardEvent.code that counts as a tap. */
   tapKey: string;
-  /** Seconds subtracted from raw onset times (device latency or keyboard offset). */
+  /** seconds subtracted from raw onset times (device latency or keyboard offset). */
   offsetSec: number;
   input: InputHandle | null;
 }
@@ -41,7 +41,7 @@ export interface Run {
 }
 
 export interface RunEvents {
-  /** Live feedback: note index and deviation (s), or null note for an extra onset. */
+  /** live feedback: note index and deviation (s), or null note for an extra onset. */
   onOnset(noteIndex: number | null, deviation: number, q: number): void;
 }
 

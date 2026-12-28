@@ -9,7 +9,7 @@ import { TakeRecorder, type TakeInfo } from './takes.svelte';
 
 export const isTexFile = (name: string) => /\.(alphatex|atex|tex)$/i.test(name);
 
-/** One open song: the alphaTab view, transport state and section ladder. */
+/** one open song: the alphaTab view, transport state and section ladder. */
 export class SongSession {
   song = $state.raw<Song | null>(null);
   info = $state.raw<ScoreInfo | null>(null);
@@ -20,11 +20,11 @@ export class SongSession {
   muted = $state(false);
   countIn = $state(settings.songs.countIn);
   metronome = $state(false);
-  /** Section being looped, or null for the whole song. */
+  /** section being looped, or null for the whole song. */
   looping = $state<string | null>(null);
-  /** Bars picked on the score (1-based), looping until cleared. */
+  /** bars picked on the score (1-based), looping until cleared. */
   selected = $state<{ start: number; end: number } | null>(null);
-  /** The last full run, until it is undone or another is marked. */
+  /** the last full run, until it is undone or another is marked. */
   lastRun = $state<{ speed: number; runId: number } | null>(null);
   loopsHeard = $state(0);
   error = $state('');
@@ -37,7 +37,7 @@ export class SongSession {
     return this.song?.sections.find((s) => s.id === this.looping) ?? null;
   }
 
-  /** What a take started now would hold. */
+  /** what a take started now would hold. */
   private takeInfo(): TakeInfo | null {
     const song = this.song;
     if (!song) return null;
@@ -61,7 +61,7 @@ export class SongSession {
       staves: settings.display.songStaves,
       scrollElement: scroll,
     });
-    // The screen can be left while the score engine is still loading.
+    // the screen can be left while the score engine is still loading.
     if (this.closed) return view.destroy();
     this.view = view;
     view.onLoaded((info) => (this.info = info));
@@ -91,7 +91,7 @@ export class SongSession {
     this.view = null;
   }
 
-  /** Pushes transport settings to the player. */
+  /** pushes transport settings to the player. */
   apply(): void {
     const v = this.view;
     if (!v) return;
@@ -116,7 +116,7 @@ export class SongSession {
     this.apply();
   }
 
-  /** Loops bars picked on the score; they can then be saved as a section. */
+  /** loops bars picked on the score; they can then be saved as a section. */
   selectBars(start: number, end: number): void {
     const r = clampBars(start, end, this.info?.bars ?? 0);
     if (!r) return;
@@ -133,7 +133,7 @@ export class SongSession {
   }
 
   /**
-   * A speed set by hand is kept: for the looped section its ladder continues from
+   * a speed set by hand is kept: for the looped section its ladder continues from
    * there, otherwise the song opens at it next time.
    */
   async rememberSpeed(): Promise<void> {
@@ -162,7 +162,7 @@ export class SongSession {
     this.apply();
   }
 
-  /** Self-marked loop result: feeds the section's tempo ladder. */
+  /** self-marked loop result: feeds the section's tempo ladder. */
   async markLoop(clean: boolean): Promise<void> {
     const song = this.song;
     const s = this.section;
@@ -195,7 +195,7 @@ export class SongSession {
     this.lastRun = { speed, runId };
   }
 
-  /** Takes back the last full run: its milestone, its log entry and the mark on its take. */
+  /** takes back the last full run: its milestone, its log entry and the mark on its take. */
   async undoFullRun(): Promise<void> {
     const run = this.lastRun;
     const song = this.song;
@@ -209,7 +209,7 @@ export class SongSession {
     await this.takes.mark(undefined);
   }
 
-  /** Adds a section and returns its id. Bars picked on the score become it, at the current speed. */
+  /** adds a section and returns its id. bars picked on the score become it, at the current speed. */
   async addSection(name: string, startBar: number, endBar: number): Promise<string | null> {
     const song = this.song;
     if (!song) return null;

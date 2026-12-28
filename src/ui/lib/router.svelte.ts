@@ -9,6 +9,7 @@ export const SCREENS = [
   'progress',
   'audio',
   'settings',
+  'more',
 ] as const;
 export type Screen = (typeof SCREENS)[number];
 

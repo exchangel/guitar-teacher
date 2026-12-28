@@ -26,20 +26,20 @@ export interface Feedback {
   correct: boolean;
   answer: string;
   degree: string;
-  /** The wrong answer as it was played back. */
+  /** the wrong answer as it was played back. */
   answeredMidi: number | null;
 }
 
-/** Where a round is: the chords, the single note, waiting for you, the answer. */
+/** where a round is: the chords, the single note, waiting for you, the answer. */
 export type Phase = 'idle' | 'key' | 'note' | 'answer' | 'feedback';
 
 const SING_MS = 2500;
-/** Pause after a right answer, before the next round. */
+/** pause after a right answer, before the next round. */
 const GLANCE_SEC = 1;
 
 const rng = createRng(Date.now() % 2 ** 31);
 
-/** Scale-degree ear training (E1): cadence, then a note; name its degree. */
+/** scale-degree ear training (E1): cadence, then a note; name its degree. */
 export class EarTrainer {
   stageId = $state(earStages[0]!.id);
   unlocked = $state(0);
@@ -47,15 +47,15 @@ export class EarTrainer {
   question = $state<Question | null>(null);
   feedback = $state<Feedback | null>(null);
   phase = $state<Phase>('idle');
-  /** Cadence chord sounding now. */
+  /** cadence chord sounding now. */
   chord = $state(0);
   recent = $state<boolean[]>([]);
-  /** The last answer opened the next stage. */
+  /** the last answer opened the next stage. */
   promoted = $state(false);
   readonly countdown = new Countdown();
 
   private previous: string | undefined;
-  /** Grows with every new sound sequence; an older one that wakes up sees it is stale. */
+  /** grows with every new sound sequence; an older one that wakes up sees it is stale. */
   private turn = 0;
   private chordTimers: ReturnType<typeof setTimeout>[] = [];
 
@@ -83,7 +83,7 @@ export class EarTrainer {
     await this.loadRecent();
   }
 
-  /** Moves on to the stage that was just unlocked and starts it. */
+  /** moves on to the stage that was just unlocked and starts it. */
   async nextStage(): Promise<void> {
     await this.selectStage(earStages[this.unlocked]!.id);
     await this.ask();
@@ -98,7 +98,7 @@ export class EarTrainer {
     void this.saveKey();
   }
 
-  /** Improvise and the daily plan pick up the key. */
+  /** improvise and the daily plan pick up the key. */
   private saveKey(): Promise<void> {
     return setKV('earKey', `${this.tonic} ${this.stage.mode}`);
   }
@@ -112,14 +112,14 @@ export class EarTrainer {
     return `${this.stage.mode}:${degree}`;
   }
 
-  /** Target note: one octave above the cadence root, upper degrees sometimes below it. */
+  /** target note: one octave above the cadence root, upper degrees sometimes below it. */
   midiFor(degree: string): number {
     const semis = degreeSemitones(degree);
     const root = tonicMidi(this.tonic) + 12;
     return semis >= 7 && rng() < 0.5 ? root + semis - 12 : root + semis;
   }
 
-  /** Space: start, hear the round again, or go on after an answer. */
+  /** space: start, hear the round again, or go on after an answer. */
   main(): Promise<void> {
     if (this.promoted) return this.nextStage();
     return this.phase === 'idle' || this.phase === 'feedback' ? this.ask() : this.replay();
@@ -138,7 +138,7 @@ export class EarTrainer {
     await this.present(turn);
   }
 
-  /** Plays the round again. After an answer, only the note and any wrong answer. */
+  /** plays the round again. after an answer, only the note and any wrong answer. */
   async replay(): Promise<void> {
     if (!this.question) return;
     const turn = this.begin();
@@ -189,7 +189,7 @@ export class EarTrainer {
     await addEarAnswer({ stageId: this.stageId, mode, degree: q.degree, answer, correct });
   }
 
-  /** The wrong answer (if any), then the note that was asked. */
+  /** the wrong answer (if any), then the note that was asked. */
   private playAnswer(): Promise<void> {
     const wrong = this.feedback?.answeredMidi ?? null;
     if (wrong === null) return settings.ear.resolve ? Promise.resolve() : this.playAsked([]);
@@ -216,7 +216,7 @@ export class EarTrainer {
     }
   }
 
-  /** Plays a degree in explore mode. */
+  /** plays a degree in explore mode. */
   explore(degree: string): Promise<void> {
     return playNotes([tonicMidi(this.tonic) + 12 + degreeSemitones(degree)]);
   }

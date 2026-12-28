@@ -7,8 +7,8 @@ export const MODE_SCALE: Record<KeyMode, number[]> = {
 };
 
 /**
- * Stepwise path from a degree to the nearest tonic, through the key's scale tones.
- * Lower half resolves down to 1, upper half up to 8. Returns semitones from the tonic.
+ * stepwise path from a degree to the nearest tonic, through the key's scale tones.
+ * lower half resolves down to 1, upper half up to 8. returns semitones from the tonic.
  */
 export function resolutionPath(semitones: number, mode: KeyMode): number[] {
   const s = ((semitones % 12) + 12) % 12;
@@ -18,7 +18,7 @@ export function resolutionPath(semitones: number, mode: KeyMode): number[] {
   return [s, ...scale.filter((t) => t > s), 12];
 }
 
-/** Chord voicings (semitones from tonic) for a cadence that sets up the key. */
+/** chord voicings (semitones from tonic) for a cadence that sets up the key. */
 export function cadenceChords(mode: KeyMode, kind: 'I-IV-V-I' | 'I-V-I'): number[][] {
   const third = mode === 'major' ? 4 : 3;
   const sixth = mode === 'major' ? 9 : 8;
@@ -29,7 +29,7 @@ export function cadenceChords(mode: KeyMode, kind: 'I-IV-V-I' | 'I-V-I'): number
   return kind === 'I-IV-V-I' ? [I, IV, V, I] : [I, V, I];
 }
 
-/** Maps a played pitch class to one of the stage's degrees, if any. */
+/** maps a played pitch class to one of the stage's degrees, if any. */
 export function degreeForChroma(
   chroma: number,
   tonicChroma: number,
@@ -54,10 +54,10 @@ const FEEL: Record<string, string> = {
   '7': 'pulls up to 1',
 };
 
-/** How a scale degree tends to sound against the home note, in a few words. */
+/** how a scale degree tends to sound against the home note, in a few words. */
 export const degreeFeel = (degree: string): string => FEEL[degree] ?? '';
 
-/** Roman numerals of a cadence, in playing order. */
+/** roman numerals of a cadence, in playing order. */
 export function cadenceLabels(mode: KeyMode, kind: 'I-IV-V-I' | 'I-V-I'): string[] {
   return kind.split('-').map((n) => (mode === 'minor' && n !== 'V' ? n.toLowerCase() : n));
 }

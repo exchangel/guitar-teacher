@@ -51,7 +51,7 @@
       .sort((a, b) => b.detectionRate! - a.detectionRate! || a.jitterMs - b.jitterMs)[0],
   );
 
-  // Opening the input first means one permission question; Firefox names the inputs
+  // opening the input first means one permission question; firefox names the inputs
   // only while one of them is open.
   onMount(async () => {
     await ensureInput().catch(() => {});
@@ -68,7 +68,7 @@
 
 <section class="section stack">
   <h2>Input</h2>
-  <div class="row">
+  <div class="flow">
     <select
       aria-label="Input device"
       value={settings.audio.inputDeviceId}
@@ -79,7 +79,7 @@
         <option value={d.id}>{d.label}</option>
       {/each}
     </select>
-    <button class="btn" onclick={refresh}>Refresh list</button>
+    <button class="btn ghost small" onclick={refresh}>Refresh list</button>
   </div>
   {#if listError}<p class="bad">{listError}</p>{/if}
   {#if audioState.error}<p class="bad">{audioState.error}</p>{/if}
@@ -138,11 +138,11 @@
                 onchange={(e) => setOffset(p, Number(e.currentTarget.value))}
               /> ms
             </td>
-            <td class="row">
+            <td class="flow">
               {#if p.deviceId !== settings.audio.inputDeviceId}
-                <button class="btn link" onclick={() => choose(p.deviceId)}>Use</button>
+                <button class="link" onclick={() => choose(p.deviceId)}>Use</button>
               {/if}
-              <button class="btn link" onclick={() => remove(p)}>Delete</button>
+              <button class="link" onclick={() => remove(p)}>Delete</button>
             </td>
           </tr>
         {/each}

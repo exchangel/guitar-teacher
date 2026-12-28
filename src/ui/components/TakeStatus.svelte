@@ -45,6 +45,6 @@
     width: 0.65rem;
     height: 0.65rem;
     border-radius: 50%;
-    background: var(--miss);
+    background: var(--warn);
   }
 </style>

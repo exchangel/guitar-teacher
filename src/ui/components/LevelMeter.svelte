@@ -24,8 +24,8 @@
 <style>
   .meter {
     height: 0.6rem;
-    background: var(--rule-soft);
-    border-radius: var(--r-mark);
+    background: var(--line);
+    border-radius: 0;
     overflow: hidden;
     max-width: 24rem;
   }
@@ -35,9 +35,9 @@
     transition: width 60ms linear;
   }
   .fill.low {
-    background: var(--ink-2);
+    background: var(--ink-soft);
   }
   .fill.hot {
-    background: var(--miss);
+    background: var(--warn);
   }
 </style>

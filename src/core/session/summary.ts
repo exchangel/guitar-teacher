@@ -21,7 +21,7 @@ export interface SummaryInput {
 const inRange = (day: string, from: string, to: string) => day >= from && day <= to;
 const maxOr = (xs: number[]) => (xs.length ? Math.max(...xs) : null);
 
-/** A compact JSON summary of the last 7 days, for review outside the app. */
+/** a compact JSON summary of the last 7 days, for review outside the app. */
 export function weeklySummary(input: SummaryInput) {
   const to = input.today;
   const from = addDays(to, -6);

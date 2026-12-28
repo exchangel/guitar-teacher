@@ -1,8 +1,8 @@
-/** Longest step a timer may take at once; a longer gap means the computer slept. */
+/** longest step a timer may take at once; a longer gap means the computer slept. */
 const MAX_GAP_MS = 90_000;
 
 /**
- * Milliseconds since the last tick. Browsers slow timers down in background tabs, so
+ * milliseconds since the last tick. browsers slow timers down in background tabs, so
  * ticks are measured, not counted; after a long gap (sleep) nothing is added.
  */
 export function elapsedMs(now: number, last: number): number {
@@ -11,7 +11,7 @@ export function elapsedMs(now: number, last: number): number {
 }
 
 /**
- * Adds up practice time for one area at a time. Time counts only while someone is
+ * adds up practice time for one area at a time. time counts only while someone is
  * there: after `idleMs` without a key, click, note or sound, the clock waits.
  */
 export class PracticeClock<Area extends string> {
@@ -25,7 +25,7 @@ export class PracticeClock<Area extends string> {
     private readonly idleMs = 120_000,
   ) {}
 
-  /** Something happened: a key, a click, a note, a sound. */
+  /** something happened: a key, a click, a note, a sound. */
   touch(now: number): void {
     this.activeAt = now;
   }
@@ -40,7 +40,7 @@ export class PracticeClock<Area extends string> {
     this.last = now;
   }
 
-  /** Saves the whole seconds collected so far and keeps the rest. */
+  /** saves the whole seconds collected so far and keeps the rest. */
   flush(): void {
     const seconds = Math.floor(this.ms / 1000);
     if (this.area && seconds > 0) {

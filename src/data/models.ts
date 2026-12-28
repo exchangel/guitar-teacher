@@ -22,7 +22,7 @@ export interface Section {
   name: string;
   startBar: number;
   endBar: number;
-  /** Current ladder speed in percent. */
+  /** current ladder speed in percent. */
   speed: number;
   cleanLoops: number;
   bestSpeed: number;
@@ -39,7 +39,7 @@ export interface Song {
   capo: number;
   defaultSpeed: number;
   sections: Section[];
-  /** Full-song runs completed at a speed. */
+  /** full-song runs completed at a speed. */
   milestones: { day: string; speed: number }[];
 }
 
@@ -64,13 +64,13 @@ export interface EarAnswer {
   correct: boolean;
 }
 
-/** An answer in a theory drill. */
+/** an answer in a theory drill. */
 export interface TheoryAnswer {
   id?: number;
   at: string;
   day: string;
   drill: 'note' | 'chord';
-  /** The note asked for, or the chord's degree as a roman numeral. */
+  /** the note asked for, or the chord's degree as a roman numeral. */
   item: string;
   correct: boolean;
   seconds: number;
@@ -82,7 +82,7 @@ export interface SrsRow {
   box: number;
 }
 
-/** Weekly check-in, a take kept from a song, or free improvising. */
+/** weekly check-in, a take kept from a song, or free improvising. */
 export type RecordingKind = 'weekly' | 'song' | 'improv';
 
 export interface RecordingRow {
@@ -93,19 +93,19 @@ export interface RecordingRow {
   blob: Blob;
   mimeType: string;
   durationSec: number;
-  /** Missing on rows saved before kinds existed: those are weekly. */
+  /** missing on rows saved before kinds existed: those are weekly. */
   kind?: RecordingKind;
   songId?: number;
-  /** A section id, 'full' for the whole song, or `bars:3-6` for bars picked on the score. */
+  /** a section id, 'full' for the whole song, or `bars:3-6` for bars picked on the score. */
   sectionId?: string;
-  /** Playback speed in percent. */
+  /** playback speed in percent. */
   speed?: number;
-  /** Song takes: how the player marked the pass. */
+  /** song takes: how the player marked the pass. */
   clean?: boolean;
 }
 
 export interface DeviceProfile {
-  /** Device label: stable across sessions, unlike some device ids. */
+  /** device label: stable across sessions, unlike some device ids. */
   id: string;
   deviceId: string;
   latencyMs: number;
@@ -115,7 +115,7 @@ export interface DeviceProfile {
   extraRate: number | null;
   outputLatencyMs: number;
   baseLatencyMs: number;
-  /** Manual correction added on top of the measured latency. */
+  /** manual correction added on top of the measured latency. */
   manualOffsetMs: number;
   measuredAt: string;
 }

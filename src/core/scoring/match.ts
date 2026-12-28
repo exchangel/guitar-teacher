@@ -1,7 +1,7 @@
 export interface Pair {
   expected: number;
   onset: number;
-  /** Onset minus expected time, seconds. Negative = early (rushing). */
+  /** onset minus expected time, seconds. negative = early (rushing). */
   deviation: number;
 }
 
@@ -12,10 +12,10 @@ export interface MatchResult {
 }
 
 /**
- * One-to-one matching of onsets to expected note times (both in seconds).
- * Candidate pairs within the window are taken closest-first, so an onset can
+ * one-to-one matching of onsets to expected note times (both in seconds).
+ * candidate pairs within the window are taken closest-first, so an onset can
  * satisfy at most one note and a double trigger counts as an extra.
- * Onset indexes in the result refer to the onsets sorted by time.
+ * onset indexes in the result refer to the onsets sorted by time.
  */
 export function matchOnsets(
   expected: readonly number[],
@@ -49,7 +49,7 @@ export function matchOnsets(
   };
 }
 
-/** Matching window: half a 16th note, capped (seconds). */
+/** matching window: half a 16th note, capped (seconds). */
 export function matchWindow(secondsPerQuarter: number, capSeconds: number): number {
   return Math.min(secondsPerQuarter / 8, capSeconds);
 }

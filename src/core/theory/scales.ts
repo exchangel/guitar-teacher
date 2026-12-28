@@ -23,7 +23,7 @@ export const SCALES: ScaleDef[] = [
   { id: 'locrian', label: 'Locrian', tonal: 'locrian', isMode: true },
 ];
 
-/** The note that gives each mode its color, compared with major or minor. */
+/** the note that gives each mode its color, compared with major or minor. */
 export const MODE_COLOR: Record<string, string> = {
   dorian: '6',
   phrygian: 'b2',
@@ -45,7 +45,7 @@ export function degreeLabel(interval: string): string {
   return `${prefix}${num}`;
 }
 
-/** Semitones from the tonic for a degree label like "b3" or "#4". */
+/** semitones from the tonic for a degree label like "b3" or "#4". */
 export function degreeSemitones(degree: string): number {
   const m = /^(b*|#*)([1-7])$/.exec(degree);
   if (!m) throw new Error(`Bad degree: ${degree}`);
@@ -71,7 +71,7 @@ export function scaleNotes(tonic: string, scaleId: string): ScaleNote[] {
   }));
 }
 
-/** Short interval name from the tonic, e.g. "m3", "P5". */
+/** short interval name from the tonic, e.g. "m3", "P5". */
 export function intervalName(interval: string): string {
   const i = Interval.get(interval);
   return i.empty ? '' : `${i.q}${i.simple === 8 ? 1 : i.simple}`;
@@ -93,7 +93,7 @@ const CHROMATIC_INTERVALS = [
   'M7',
 ];
 
-/** Default degree name for a distance from the root in semitones. */
+/** default degree name for a distance from the root in semitones. */
 export function semitoneDegree(semis: number): string {
   return CHROMATIC_DEGREES[((semis % 12) + 12) % 12]!;
 }

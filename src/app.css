@@ -68,6 +68,9 @@ kbd {
   font: inherit;
   font-size: 0.85em;
 }
+.btn kbd {
+  margin-left: 10px;
+}
 .keys {
   display: flex;
   flex-wrap: wrap;

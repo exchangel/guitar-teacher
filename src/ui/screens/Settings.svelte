@@ -71,4 +71,7 @@
   .intro {
     margin-top: 0.5rem;
   }
+  section {
+    margin-bottom: 16px;
+  }
 </style>

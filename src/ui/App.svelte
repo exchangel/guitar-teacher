@@ -99,6 +99,10 @@
   {:catch err}
     <p class="bad">This screen failed to load: {err.message}</p>
   {/await}
+  <footer class="made" data-own-clicks>
+    made by levent berk in dresden · <a href="https://github.com/exchangel/guitar-teacher">code</a> ·
+    notation: alphatab
+  </footer>
 </main>
 <TimeUp />
 

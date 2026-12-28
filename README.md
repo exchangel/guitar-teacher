@@ -5,7 +5,14 @@
 I made this so I open the guitar case and know what to practise. It opens on a plan for today,
 listens to my guitar, and shows whether I am too early or too late on the click.
 
-Nothing leaves the browser.
+| | |
+| --- | --- |
+| **What it is for** | Open the guitar case and know what to practise today |
+| **Made with** | TypeScript, Svelte, Web Audio (AudioWorklet), alphaTab, IndexedDB |
+| **How it works** | An audio worklet looks for sudden jumps in the spectrum (FFT) to find each note. Every note is matched to the nearest expected one, and the difference in milliseconds is the score. A clean round makes the tempo one step faster, a few bad ones make it slower. Notes I get wrong by ear come back more often |
+| **Hardest part** | Sound arrives late, and every computer has its own delay. A short test with clicks measures it first and takes the median, otherwise every note would look late |
+| **Tests** | The note detector runs on computer-made guitar notes with noise, where the right times are known. On muted 16ths at 100 bpm the average error has to stay under 3 ms. Also tested: the matching, the practice plan, the music theory and old settings with wrong values |
+| **Status** | Works in Firefox, Chrome and Edge. Nothing leaves the browser |
 
 ## What it does
 
